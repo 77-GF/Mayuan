@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>马原刷题练习 - 马克思主义基本原理</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+    font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background: #f0f2f5; min-height:100vh; color:#333;
+}
+.header {
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    color: #fff; padding: 16px 20px; position: sticky; top:0; z-index:100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+.header h1 { font-size: 18px; font-weight: 600; }
+.header .subtitle { font-size: 12px; opacity: 0.9; margin-top: 2px; }
+.container { max-width: 720px; margin: 0 auto; padding: 12px; }
+.toolbar {
+    background: #fff; border-radius: 12px; padding: 12px 16px; margin-bottom: 12px;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+.toolbar select, .toolbar button {
+    padding: 8px 14px; border-radius: 8px; border: 1px solid #ddd;
+    font-size: 14px; background: #fff; cursor: pointer;
+}
+.toolbar button {
+    background: #e74c3c; color: #fff; border: none; font-weight: 500;
+    transition: background 0.2s;
+}
+.toolbar button:hover { background: #c0392b; }
+.toolbar button.secondary { background: #f0f2f5; color: #333; }
+.toolbar button.secondary:hover { background: #e4e6e9; }
+.toolbar .spacer { flex: 1; }
+.progress-bar {
+    width: 100%; height: 4px; background: #e8e8e8; border-radius: 2px;
+    margin-bottom: 12px; overflow: hidden;
+}
+.progress-bar .fill {
+    height: 100%; background: #e74c3c; transition: width 0.3s;
+    border-radius: 2px;
+}
+.question-card {
+    background: #fff; border-radius: 12px; padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 12px;
+}
+.q-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 16px;
+}
+.q-tag {
+    display: inline-block; padding: 3px 10px; border-radius: 12px;
+    font-size: 12px; font-weight: 600;
+}
+.q-tag.single { background: #e8f5e9; color: #2e7d32; }
+.q-tag.multi { background: #fff3e0; color: #e65100; }
+.q-number { font-size: 14px; color: #999; font-weight: 500; }
+.q-text {
+    font-size: 16px; line-height: 1.7; margin-bottom: 20px;
+    font-weight: 500; color: #222;
+}
+.options-list { list-style: none; }
+.option-item {
+    padding: 14px 16px; margin-bottom: 10px; border-radius: 10px;
+    border: 2px solid #e8e8e8; cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: flex-start; gap: 12px;
+    font-size: 15px; line-height: 1.6;
+}
+.option-item:hover { border-color: #e74c3c; background: #fef5f5; }
+.option-item.selected { border-color: #e74c3c; background: #fef0f0; }
+.option-item.correct { border-color: #27ae60; background: #e8f8f0; }
+.option-item.wrong { border-color: #e74c3c; background: #fef0f0; }
+.option-label {
+    width: 28px; height: 28px; border-radius: 50%; border: 2px solid #ccc;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px; flex-shrink: 0;
+    transition: all 0.2s;
+}
+.option-item.selected .option-label { background: #e74c3c; color: #fff; border-color: #e74c3c; }
+.option-item.correct .option-label { background: #27ae60; color: #fff; border-color: #27ae60; }
+.option-item.wrong .option-label { background: #e74c3c; color: #fff; border-color: #e74c3c; }
+.multi-hint {
+    font-size: 13px; color: #e65100; margin-bottom: 12px;
+    background: #fff3e0; padding: 6px 12px; border-radius: 6px;
+}
+.action-bar {
+    display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap;
+}
+.action-bar button {
+    flex: 1; min-width: 100px; padding: 12px; border-radius: 10px;
+    font-size: 15px; font-weight: 600; border: none; cursor: pointer;
+    transition: all 0.2s;
+}
+.btn-submit { background: #e74c3c; color: #fff; }
+.btn-submit:hover { background: #c0392b; }
+.btn-submit:disabled { background: #ccc; cursor: not-allowed; }
+.btn-next { background: #3498db; color: #fff; }
+.btn-next:hover { background: #2980b9; }
+.btn-prev { background: #f0f2f5; color: #333; }
+.btn-prev:hover { background: #e4e6e9; }
+.feedback {
+    margin-top: 12px; padding: 12px 16px; border-radius: 8px;
+    font-size: 14px; font-weight: 500; display: none;
+}
+.feedback.show { display: block; }
+.feedback.correct { background: #e8f8f0; color: #27ae60; }
+.feedback.wrong { background: #fef0f0; color: #c0392b; }
+
+/* Result screen */
+.result-card {
+    background: #fff; border-radius: 12px; padding: 30px 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08); text-align: center;
+}
+.result-score {
+    font-size: 64px; font-weight: 800; color: #e74c3c;
+    margin: 16px 0;
+}
+.result-score .denom { font-size: 24px; color: #999; font-weight: 400; }
+.result-stats { display: flex; justify-content: center; gap: 24px; margin: 16px 0 24px; }
+.result-stat { text-align: center; }
+.result-stat .num { font-size: 28px; font-weight: 700; }
+.result-stat .num.green { color: #27ae60; }
+.result-stat .num.red { color: #e74c3c; }
+.result-stat .label { font-size: 12px; color: #999; margin-top: 4px; }
+.wrong-review {
+    text-align: left; margin-top: 20px;
+}
+.wrong-review h3 {
+    font-size: 16px; margin-bottom: 12px; padding-bottom: 8px;
+    border-bottom: 2px solid #f0f2f5;
+}
+.wrong-item {
+    background: #fef5f5; border-radius: 8px; padding: 14px;
+    margin-bottom: 10px; border-left: 4px solid #e74c3c;
+}
+.wrong-item .q-text { font-size: 14px; margin-bottom: 8px; }
+.wrong-item .answer-info { font-size: 13px; }
+.wrong-item .answer-info span { font-weight: 600; }
+.wrong-item .your { color: #e74c3c; }
+.wrong-item .correct-ans { color: #27ae60; }
+
+/* Welcome screen */
+.welcome {
+    text-align: center; padding: 40px 20px;
+}
+.welcome h2 { font-size: 24px; margin-bottom: 8px; color:#c0392b; }
+.welcome p { color: #666; margin-bottom: 24px; font-size: 14px; }
+.mode-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 400px; margin: 0 auto; }
+.mode-card {
+    background: #fff; border-radius: 12px; padding: 24px 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08); cursor: pointer;
+    transition: all 0.2s; text-align: center;
+}
+.mode-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+.mode-card .icon { font-size: 36px; margin-bottom: 8px; }
+.mode-card h3 { font-size: 16px; margin-bottom: 4px; }
+.mode-card p { font-size: 12px; color: #999; }
+.stats-row {
+    display: flex; justify-content: center; gap: 20px; margin: 20px 0;
+    font-size: 13px; color: #666;
+}
+
+@media (max-width:500px) {
+    .mode-cards { grid-template-columns: 1fr; }
+    .action-bar button { font-size: 13px; padding: 10px; }
+    .q-text { font-size: 14px; }
+    .option-item { font-size: 13px; padding: 10px 12px; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// Questions will be embedded here by the build script
+const ALL_QUESTIONS = [{"question": "马克思的伟大发现除了剩余价值学说外，另一个是", "options": [{"label": "A", "text": "阶级斗争理论"}, {"label": "B", "text": "社会主义学说"}, {"label": "C", "text": "唯物史观"}, {"label": "D", "text": "辩证法理论"}], "answer": "C", "type": "single", "id": 1}, {"question": "\"与时俱进、开拓创新\"是", "options": [{"label": "A", "text": "马克思主义具有的基本内容"}, {"label": "B", "text": "马克思主义具有的功能作用"}, {"label": "C", "text": "马克思主义具有的理论品质"}, {"label": "D", "text": "马克思主义具有的实践基础"}], "answer": "C", "type": "single", "id": 2}, {"question": "马克思主义理论体系的本质特征是:", "options": [{"label": "A", "text": "阶级性和群众性的统一"}, {"label": "B", "text": "历史性和现实性的统一"}, {"label": "C", "text": "科学性和革命性的统一"}, {"label": "D", "text": "批判性和创造性的统一"}], "answer": "C", "type": "single", "id": 3}, {"question": "马克思主义的直接理论来源是:", "options": [{"label": "A", "text": "法国唯物主义、英国经验主义、德国理性主义"}, {"label": "B", "text": "细胞学说、能量守恒定律、生物进化论"}, {"label": "C", "text": "德国古典哲学、英国古典政治经济学、英法空想社会主义"}, {"label": "D", "text": "法国历史哲学、英国科学主义、欧洲人文主义"}], "answer": "C", "type": "single", "id": 4}, {"question": "\"哲学把无产阶级当作自己的物质武器，同样，无产阶级把哲学当作自己的精神武器\"，这个论断的含义是:", "options": [{"label": "A", "text": "马克思主义是无产阶级的世界观和方法论"}, {"label": "B", "text": "哲学的存在方式是物质"}, {"label": "C", "text": "无产阶级的存在方式是精神"}, {"label": "D", "text": "无产阶级掌握哲学就由自为阶级转变为自在阶级"}], "answer": "A", "type": "single", "id": 5}, {"question": "马克思主义产生于:", "options": [{"label": "A", "text": "帝国主义和无产阶级革命的时代"}, {"label": "B", "text": "自由资本主义时代"}, {"label": "C", "text": "资本主义由自由竞争发展到垄断时代"}, {"label": "D", "text": "资本主义制度走向瓦解的时代"}], "answer": "B", "type": "single", "id": 6}, {"question": "学习马克思主义基本原理的根本方法是:", "options": [{"label": "A", "text": "认真学习马克思主义的著作"}, {"label": "B", "text": "一切从实际出发"}, {"label": "C", "text": "理论联系实际"}, {"label": "D", "text": "实事求是"}], "answer": "C", "type": "single", "id": 7}, {"question": "在马克思主义的组成部分中，是马克思主义理论最深刻、最全面、最详细的证明和运用", "options": [{"label": "A", "text": "马克思主义哲学"}, {"label": "B", "text": "马克思主义政治经济学"}, {"label": "C", "text": "科学社会主义"}, {"label": "D", "text": "马克思主义政治学"}], "answer": "B", "type": "single", "id": 8}, {"question": "马克思主义最根本的世界观和方法论是", "options": [{"label": "A", "text": "辩证唯物主义与历史唯物主义"}, {"label": "B", "text": "唯物主义和辩证法"}, {"label": "C", "text": "剩余价值学说和劳动价值论"}, {"label": "D", "text": "科学社会主义"}], "answer": "A", "type": "single", "id": 9}, {"question": "马克思主义诞生的标志是", "options": [{"label": "A", "text": "《共产党宣言》的发表"}, {"label": "B", "text": "共产党的出现"}, {"label": "C", "text": "十月革命的胜利"}, {"label": "D", "text": "剩余价值论的发现"}], "answer": "A", "type": "single", "id": 10}, {"question": "马克思主义生命力的根源在于", "options": [{"label": "A", "text": "以实践为基础的科学性与革命性的统一"}, {"label": "B", "text": "与时俱进"}, {"label": "C", "text": "科学性与阶级性的统一"}, {"label": "D", "text": "科学性"}], "answer": "A", "type": "single", "id": 11}, {"question": "科学社会主义创立的理论依据是", "options": [{"label": "A", "text": "空想社会主义学说"}, {"label": "B", "text": "德国古典哲学"}, {"label": "C", "text": "唯物史观和剩余价值学说"}, {"label": "D", "text": "英国古典政治经济学"}], "answer": "C", "type": "single", "id": 12}, {"question": "马克思主义是科学，从根本上说在于它", "options": [{"label": "A", "text": "以世界的一般规律为研究对象"}, {"label": "B", "text": "始终严格地以客观事实为根据"}, {"label": "C", "text": "提供了普遍适用的客观真理"}, {"label": "D", "text": "形成了完整的理论体系"}], "answer": "B", "type": "single", "id": 13}, {"question": "马克思主义经典作家与其他思想家预见未来社会的方法区别在于", "options": [{"label": "A", "text": "前者从客观规律出发，后者从理性出发"}, {"label": "B", "text": "前者侧重于一般特征的揭示，后者侧重于详尽细节的描绘"}, {"label": "C", "text": "前者是乐观主义的态度，后者是悲观主义的态度"}, {"label": "D", "text": "前者通过批判旧世界发现新世界，后者凭空猜测无法知道的事情"}], "answer": "ABCD", "type": "multi", "id": 14}, {"question": "\"旧唯物主义是半截子的唯物主义\"，这是因为旧唯物主义", "options": [{"label": "A", "text": "是形而上学的唯物主义"}, {"label": "B", "text": "在社会历史观上是唯心主义"}, {"label": "C", "text": "是机械唯物主义"}, {"label": "D", "text": "割裂了运动与静止的辩证统一"}], "answer": "B", "type": "single", "id": 15}, {"question": "马克思主义哲学与唯心主义哲学、旧唯物主义哲学的根本区别在于", "options": [{"label": "A", "text": "坚持人的主体地位"}, {"label": "B", "text": "坚持用辩证发展的观点去认识世界"}, {"label": "C", "text": "坚持从客观的物质实践活动去理解现实世界"}, {"label": "D", "text": "坚持物质第一性、意识第二性"}], "answer": "C", "type": "single", "id": 16}, {"question": "爱因斯坦说：\"哲学可以被认为是全部科学之母\"，这说明", "options": [{"label": "A", "text": "哲学是\"科学之科学\""}, {"label": "B", "text": "哲学是自然科学的基础"}, {"label": "C", "text": "哲学对自然科学的研究有指导意义"}, {"label": "D", "text": "哲学是自然科学的概括"}], "answer": "B", "type": "single", "id": 17}, {"question": "马克思主义认为，哲学是", "options": [{"label": "A", "text": "科学的世界观和方法论"}, {"label": "B", "text": "系统化理论化的世界观"}, {"label": "C", "text": "人们自发形成的世界观"}, {"label": "D", "text": "人们对人生目的意义的根本观点"}], "answer": "B", "type": "single", "id": 18}, {"question": "马克思主义哲学创立之后，开始出现了", "options": [{"label": "A", "text": "可知论与不可知论的对立"}, {"label": "B", "text": "唯物论与唯心论的对立"}, {"label": "C", "text": "辩证法与形而上学的对立"}, {"label": "D", "text": "唯物史观与唯心史观的对立"}], "answer": "D", "type": "single", "id": 19}, {"question": "世界观是人们在实践中形成的", "options": [{"label": "A", "text": "对于自然现象的基本观点"}, {"label": "B", "text": "对于整个世界的根本观点"}, {"label": "C", "text": "对于人生意义的独特见解"}, {"label": "D", "text": "对于社会问题的具体看法"}], "answer": "B", "type": "single", "id": 20}, {"question": "马克思主义创立前，不存在:", "options": [{"label": "A", "text": "唯物论与唯心论的对立"}, {"label": "B", "text": "可知论与不可知论的对立"}, {"label": "C", "text": "辩证法与形而上学的对立"}, {"label": "D", "text": "唯物史观与唯心史观的对立"}], "answer": "D", "type": "single", "id": 21}, {"question": "哲学上划分唯物主义和唯心主义两个基本派别的依据是", "options": [{"label": "A", "text": "主张一元论还是二元论"}, {"label": "B", "text": "主张辩证法还是形而上学"}, {"label": "C", "text": "对哲学基本问题第一个方面的不同回答"}, {"label": "D", "text": "对哲学基本问题第二个方面的不同回答"}], "answer": "C", "type": "single", "id": 22}, {"question": "物质和意识的对立只有在非常有限的范围内才有绝对的意义，超过这个范围便是相对的了，这个范围是指", "options": [{"label": "A", "text": "物质和意识何者为第一性"}, {"label": "B", "text": "物质和意识是否具有统一性"}, {"label": "C", "text": "物质和意识何者更为重要"}, {"label": "D", "text": "物质和意识何者与社会生活的关系更密切"}], "answer": "A", "type": "single", "id": 23}, {"question": "列宁对辩证唯物主义物质范畴的定义是通过:", "options": [{"label": "A", "text": "物质和意识的关系界定的"}, {"label": "B", "text": "哲学与具体科学的关系界定的"}, {"label": "C", "text": "主体和客体的关系界定的"}, {"label": "D", "text": "一般和个别的关系界定的"}], "answer": "A", "type": "single", "id": 24}, {"question": "唯物主义一元论同唯心主义一元论的根本对立在于", "options": [{"label": "A", "text": "对世界构成形式的不同回答"}, {"label": "B", "text": "对世界存在状态的不同回答"}, {"label": "C", "text": "对世界是否可知的不同回答"}, {"label": "D", "text": "对世界本原问题的不同回答"}], "answer": "D", "type": "single", "id": 25}, {"question": "唯物主义一元论同唯心主义一元论对立的根本点在于", "options": [{"label": "A", "text": "世界发展动力问题"}, {"label": "B", "text": "意识本质问题"}, {"label": "C", "text": "世界本质问题"}, {"label": "D", "text": "实践本质问题"}], "answer": "C", "type": "single", "id": 26}, {"question": "哲学上两大对立的基本派别是", "options": [{"label": "A", "text": "辩证法和形而上学"}, {"label": "B", "text": "唯物主义和唯心主义"}, {"label": "C", "text": "可知论和不可知论"}, {"label": "D", "text": "一元论和二元论"}], "answer": "B", "type": "single", "id": 27}, {"question": "哲学上划分唯物主义和唯心主义两个基本派别的依据是", "options": [{"label": "A", "text": "主张一元论还是二元论"}, {"label": "B", "text": "主张辩证法还是形而上学"}, {"label": "C", "text": "对哲学基本问题第一个方面的不同回答"}, {"label": "D", "text": "对哲学基本问题第二个方面的不同回答"}], "answer": "C", "type": "single", "id": 28}, {"question": "在哲学基本问题上，唯心主义的主要错误是", "options": [{"label": "A", "text": "认为世界是不可认识的"}, {"label": "B", "text": "主张物质和意识都是世界的本原"}, {"label": "C", "text": "否认物质对意识的决定作用"}, {"label": "D", "text": "抹煞意识对物质的能动作用"}], "answer": "C", "type": "single", "id": 29}, {"question": "\"我思故我在\"是", "options": [{"label": "A", "text": "辩证唯物主义观点"}, {"label": "B", "text": "庸俗唯物主义观点"}, {"label": "C", "text": "客观唯心主义观点"}, {"label": "D", "text": "主观唯心主义观点"}], "answer": "D", "type": "single", "id": 30}, {"question": "\"在我们的视野之外，存在完全是一悬而未决的问题\"，这一观点是", "options": [{"label": "A", "text": "唯物主义的观点"}, {"label": "B", "text": "唯心主义的观点"}, {"label": "C", "text": "可知论的观点"}, {"label": "D", "text": "不可知论的观点"}], "answer": "C", "type": "single", "id": 31}, {"question": "下面关于唯物主义的表述，错误的是", "options": [{"label": "A", "text": "世界统一于物质需要哲学和自然科学的长期的艰巨的发展来证明"}, {"label": "B", "text": "承认一个不依赖于人的意识而存在的物质世界是一切自然科学产生的前提和基础"}, {"label": "C", "text": "唯物主义要求把客观存在的事物作为观察和处理问题的根本出发点"}, {"label": "D", "text": "唯物主义就是立足于人的感官之欲的逐利活动"}], "answer": "D", "type": "single", "id": 32}, {"question": "彻底的唯物主义一元论的根本要求是", "options": [{"label": "A", "text": "承认世界是多样的统一"}, {"label": "B", "text": "承认物质对意识的根源性"}, {"label": "C", "text": "坚持一切从实际出发"}, {"label": "D", "text": "反对一切形式的二元论"}], "answer": "C", "type": "single", "id": 33}, {"question": "世界上惟一不变的是变化。这一论断的含义是", "options": [{"label": "A", "text": "变是世界的本质"}, {"label": "B", "text": "世界上只有变，没有不变"}, {"label": "C", "text": "变与不变是绝对对立的"}, {"label": "D", "text": "变是绝对的，不变是相对的"}], "answer": "D", "type": "single", "id": 34}, {"question": "\"人不能两次踏进同一条河流\"和\"人一次也不能踏进同一条河流\"，这两种说法是", "options": [{"label": "A", "text": "都是诡辩论的观点"}, {"label": "B", "text": "前者是辩证法，后者是诡辩论"}, {"label": "C", "text": "都是辩证法的观点"}, {"label": "D", "text": "前者是辩证法，后者是唯物主义"}], "answer": "B", "type": "single", "id": 35}, {"question": "\"风定花犹落，鸟鸣山更幽\"形象低表达了动和静的辩证关系", "options": [{"label": "A", "text": "静不是动，动不是静"}, {"label": "B", "text": "静中有动，动中有静"}, {"label": "C", "text": "动是必然的，静是偶然的"}, {"label": "D", "text": "动是静的原因，静是动的结果"}], "answer": "B", "type": "single", "id": 36}, {"question": "《坛经》记载：\"时有风吹幡动，一僧曰风动，一僧曰幡动，一僧曰风动，议论不已。慧能进曰：不是风动，不是幡动。仁者心动。\"这段话表明慧能关于运动的观点是", "options": [{"label": "A", "text": "运动是物质的根本属性"}, {"label": "B", "text": "运动和物质不可分割"}, {"label": "C", "text": "精神运动是物质运动的一种形式"}, {"label": "D", "text": "精神是运动的主体"}], "answer": "D", "type": "single", "id": 37}, {"question": "主张\"世界上除了运动着的物质之外，什么也没有\"的观点，属于:", "options": [{"label": "A", "text": "否认人的意识存在的自然唯物主义"}, {"label": "B", "text": "主张世界统一于物质的辩证唯物主义"}, {"label": "C", "text": "否认时间与空间存在性的唯心主义"}, {"label": "D", "text": "把人的意识理解成某种特殊的\"精细物质\"的机械唯物主义"}], "answer": "B", "type": "single", "id": 38}, {"question": "最近，由多国科学家组成的团队利用一台粒子加速器，让两束原子在一个圆环轨道上做高速运动，发现这些原子自身的时间确实比外界时间慢了。这项实验进一步证明了作为物质运动存在形式的时间具有", "options": [{"label": "A", "text": "相对性"}, {"label": "B", "text": "有限性"}, {"label": "C", "text": "客观性"}, {"label": "D", "text": "一维性"}], "answer": "A", "type": "single", "id": 39}, {"question": "一般认为，\"真空\"即表示其中什么都没有，然而与常识相反，量子论研究表明，真空物质是以量子场的形式存在的一种能量最低的运动状态。这说明", "options": [{"label": "A", "text": "离开物质运动的空间根本不存在"}, {"label": "B", "text": "空间是物质的存在方式和根本属性"}, {"label": "C", "text": "空间是绝对性与相对性的统一"}, {"label": "D", "text": "空间是有限和无限的辩证统一"}], "answer": "A", "type": "single", "id": 40}, {"question": "\"坐地日行八万里，巡天遥看一千河\"，这一著名诗句包含的哲理是:", "options": [{"label": "A", "text": "物质运动的客观性和时空的主观性的统一"}, {"label": "B", "text": "物质运动无限性和有限性的统一"}, {"label": "C", "text": "时空的无限性和有限性的统一"}, {"label": "D", "text": "运动的绝对性和静止的相对性的统一"}], "answer": "D", "type": "single", "id": 41}, {"question": "\"沉舟侧畔千帆过，病树前头万木春\"；\"芳林新叶催陈叶，流水前波让后波\"。这两句诗包含的哲学道理是", "options": [{"label": "A", "text": "矛盾是事物发展的动力"}, {"label": "B", "text": "事物是本质和现象的统一"}, {"label": "C", "text": "事物的发展是量变和质变的统一"}, {"label": "D", "text": "新事物代替旧事物是事物发展的总趋势"}], "answer": "D", "type": "single", "id": 42}, {"question": "\"观念的东西不外是移入人的头脑并在人的头脑中改造过的物质的东西改造过的物质的东西而已\"，以下对这句话理解正确的有", "options": [{"label": "A", "text": "意识是人脑中特有的物质"}, {"label": "B", "text": "意识是客观存在的主观映像"}, {"label": "C", "text": "人脑是意识的源泉"}, {"label": "D", "text": "观念的东西与物质的东西没有本质上的区别"}], "answer": "B", "type": "single", "id": 43}, {"question": "\"心诚则灵，心不诚则不灵\"的说法是", "options": [{"label": "A", "text": "主张物质和意识具有统一性的辩证唯物主义观点"}, {"label": "B", "text": "主张思想就是物质的庸俗唯物主义观点"}, {"label": "C", "text": "认为世界是绝对精神外化的客观唯心主义观点"}, {"label": "D", "text": "夸大了意识能动作用的唯心主义观点"}], "answer": "D", "type": "single", "id": 44}, {"question": "中国古代哲学家荀子说：\"心不使焉，则白黑在前而目不见，雷鼓在侧而耳不闻。\"这段话表明人的意识具有", "options": [{"label": "A", "text": "能动性"}, {"label": "B", "text": "客观性"}, {"label": "C", "text": "对象性"}, {"label": "D", "text": "任意性"}], "answer": "A", "type": "single", "id": 45}, {"question": "近年多来由美国次贷危机引发的金融危机迅速在全球蔓延，在危机面前，人们应该积极主动应对，化危为机。下列名言中符合意识能动性原理的是", "options": [{"label": "A", "text": "信心比黄金更重要"}, {"label": "B", "text": "我们唯一恐惧的就是恐惧本身"}, {"label": "C", "text": "事不必难，知难不难"}, {"label": "D", "text": "问题与解决问题的方法是同时产生的"}], "answer": "ABD", "type": "multi", "id": 46}, {"question": "\"一千个人就有一千个不同的哈姆雷特\"，这说明了", "options": [{"label": "A", "text": "哈姆雷特会在不同人的头脑中显现不同形状"}, {"label": "B", "text": "人的个体差异性"}, {"label": "C", "text": "人的意识的个体差异性"}, {"label": "D", "text": "人的意识的能动性"}], "answer": "C", "type": "single", "id": 47}, {"question": "人与世界的相互作用中，人与时间同时得到了改变，并获得了日益丰富的内容，造成这一变化的基础是", "options": [{"label": "A", "text": "自然界自身的运动"}, {"label": "B", "text": "人的意识的能动作用"}, {"label": "C", "text": "人的实践活动"}, {"label": "D", "text": "工具的制造和使用"}], "answer": "C", "type": "single", "id": 48}, {"question": "马克思指出:\"搬运夫和哲学家之间的原始差别要比家犬和猎犬之间的差别小得多，它们之间的鸿沟是分工掘成的。\"这表明", "options": [{"label": "A", "text": "人的聪明才智无先天区别"}, {"label": "B", "text": "人的聪明才智由人的社会政治地位决定"}, {"label": "C", "text": "人的聪明才智主要来源于后天实践"}, {"label": "D", "text": "人的聪明才智的大小主要取决于主观努力的程度"}], "answer": "C", "type": "single", "id": 49}, {"question": "人在哲学上", "options": [{"label": "A", "text": "仅仅是主体"}, {"label": "B", "text": "既是主体又是客体"}, {"label": "C", "text": "仅仅是客体"}, {"label": "D", "text": "既非主体，也非客体"}], "answer": "B", "type": "single", "id": 50}, {"question": "随着科学技术的发展，人类已经制造出诸如醋酸纤维、聚苯乙烯、合成橡胶等自然界原本不存在的化合物，其数量已达到数百万种。这一情况表明", "options": [{"label": "A", "text": "物质世界是人类创造的"}, {"label": "B", "text": "实践是可以使\"自在之物\"转化为\"为我之物\""}, {"label": "C", "text": "物质世界依赖于人的意识而存在"}, {"label": "D", "text": "人造物质可以脱离天然物质而存在"}], "answer": "B", "type": "single", "id": 51}, {"question": "随着科学技术的发展，人类已经制造出诸如醋酸纤维、聚苯乙烯、合成橡胶等自然界原本不存在的化合物，其数量已达数百万种。这一情况说明:", "options": [{"label": "A", "text": "物质世界是人类创造的"}, {"label": "B", "text": "人类通过实践将\"自在之物\"转化为\"为我之物\""}, {"label": "C", "text": "物质世界依赖于人的意识而存在"}, {"label": "D", "text": "人造物质可以脱离天然物质而存在"}], "answer": "B", "type": "single", "id": 52}, {"question": "人类生活的现实世界是:", "options": [{"label": "A", "text": "人化自然和人类社会的统一体"}, {"label": "B", "text": "客观世界和主观世界的统一体"}, {"label": "C", "text": "自在自然和人化自然的统一体"}, {"label": "D", "text": "自在自然和人类社会的统一体"}], "answer": "A", "type": "single", "id": 53}, {"question": "20世纪50年代，北大荒人烟稀少、一片荒凉，由于人口剧增，生产力水平低下，吃饭问题成为中国面临的首要问题，于是人们不得不靠扩大耕地面积增加粮食产量，经过半个世纪的开垦，北大荒成为闻名的\"北大仓\"。然而由于过度开垦已经造成了许多生态问题。现在，黑龙江垦区全面停止垦荒，退耕还\"荒\"。这说明", "options": [{"label": "A", "text": "人与自然的和谐最终以恢复原始生态为归宿"}, {"label": "B", "text": "人们改造自然的一切行为都会遭到\"自然界的报复\""}, {"label": "C", "text": "人在自然界面前总是处于被支配的地位"}, {"label": "D", "text": "人们应合理地调节人与自然之间的物质变换"}], "answer": "D", "type": "single", "id": 54}, {"question": "一位科学家说:\"我们今天生活着的世界，与其说是自然世界，还不如说是人造或人", "options": [{"label": "A", "text": "科学技术越来越成为人类改造世界的伟大力量"}, {"label": "B", "text": "人类世界是人的实践活动对象化的结果"}, {"label": "C", "text": "人造的或人为的世界是唯一存在的世界"}, {"label": "D", "text": "自在自然日益转化为人化自然"}], "answer": "ABD", "type": "multi", "id": 55}, {"question": "在听完一位成功的企业家讲课后，一些来自企业的学员感到有些失望，便问他：\"你讲的那些内容我们也差不多知道，可为什么我们之间的差距会那么大呢？\"这位企业家回答说：\"那是因为你们仅是知道，而我却做到了，这就是我们的差别。\"这句话表明了实践高于理论认识，因为实践具有", "options": [{"label": "A", "text": "直接现实性"}, {"label": "B", "text": "客观规律性"}, {"label": "C", "text": "主体能动性"}, {"label": "D", "text": "普遍有效性"}], "answer": "A", "type": "single", "id": 56}, {"question": "唯物辩证法就其本质来说是批判的、革命的，因为它", "options": [{"label": "A", "text": "认为凡是现存的都是应当灭亡的"}, {"label": "B", "text": "对每一种既成的形式都从其暂时性方面去理解和对待"}, {"label": "C", "text": "认为事物变化发展只有间断性，没有连续性"}, {"label": "D", "text": "在对现存事物的肯定理解中包含对现存事物的否定理解"}], "answer": "ABD", "type": "multi", "id": 57}, {"question": "久旱缺雨时，下雨对庄稼生长有好处；雨涝成灾时，下雨对庄稼生长有害。这说明", "options": [{"label": "A", "text": "事物的联系是普遍的、无条件的"}, {"label": "B", "text": "事物的联系是现实的、具体的"}, {"label": "C", "text": "事物的运动是客观的、绝对的"}, {"label": "D", "text": "事物的相互联系与相互作用引起事物的运动"}], "answer": "B", "type": "single", "id": 58}, {"question": "对立统一规律揭示了:", "options": [{"label": "A", "text": "事物发展变化的程度和趋势"}, {"label": "B", "text": "事物发展变化的动力和源泉"}, {"label": "C", "text": "事物发展变化的状态和形式"}, {"label": "D", "text": "事物发展变化的方向和道路"}], "answer": "B", "type": "single", "id": 59}, {"question": "事物发展的动力是", "options": [{"label": "A", "text": "矛盾同一性和斗争性单独性起作用"}, {"label": "B", "text": "矛盾的同一性和斗争性同时起作用"}, {"label": "C", "text": "矛盾的同一性"}, {"label": "D", "text": "矛盾的斗争性"}], "answer": "B", "type": "single", "id": 60}, {"question": "孔子《论语》指出：\"君子和而不同，小人同而不和\"。这一古训蕴含的哲理是", "options": [{"label": "A", "text": "矛盾的同一是包含差别、差异的同一"}, {"label": "B", "text": "和谐是以同稗同"}, {"label": "C", "text": "矛盾的一方只有克服另一方才能达到统一"}, {"label": "D", "text": "对立面的统一是事物发展的动力"}], "answer": "A", "type": "single", "id": 61}, {"question": "在哲学史中我们可以看到，各种唯心主义派别之间的差异和矛盾，常常有利于唯物主义的发展，这一事实说明", "options": [{"label": "A", "text": "矛盾一方克服另一方促使事物发展"}, {"label": "B", "text": "矛盾双方中每一方的自身矛盾，可以为另一方的发展所利用"}, {"label": "C", "text": "矛盾双方的融洽促使事物发展"}, {"label": "D", "text": "矛盾一方的发展可以为另一方的发展提供条件"}], "answer": "B", "type": "single", "id": 62}, {"question": "在自然界，没有上，就无所谓下；在社会中，没有先进，就无所谓落后；在认识中，", "options": [{"label": "A", "text": "矛盾双方是相互依存的"}, {"label": "B", "text": "矛盾双方是相互渗透的"}, {"label": "C", "text": "矛盾双方是相互排斥的"}, {"label": "D", "text": "矛盾双方是相互转化的"}], "answer": "A", "type": "single", "id": 63}, {"question": "中国古代哲学家公孙龙提出\"白马非马\"之说的错误在于割裂了", "options": [{"label": "A", "text": "矛盾同一性和斗争性的关系"}, {"label": "B", "text": "矛盾的普遍性和特殊性的关系"}, {"label": "C", "text": "主要矛盾和非主要矛盾的关系"}, {"label": "D", "text": "矛盾的主要方面和非主要方面的关系"}], "answer": "B", "type": "single", "id": 64}, {"question": "中国古代有\"司马光砸缸\"的故事，司马光看到小孩掉入水缸后，他没有按照常规让人脱离水，而是打破水缸，让水脱离人。这一事例给我们的哲学启示是", "options": [{"label": "A", "text": "办事情要学会抓主要矛盾，抓中心"}, {"label": "B", "text": "办事情要具体问题具体分析"}, {"label": "C", "text": "解决矛盾的过程就是促使矛盾转化的过程"}, {"label": "D", "text": "只要打破常规，就能出奇制胜"}], "answer": "B", "type": "single", "id": 65}, {"question": "中国古代哲人荀子说：\"天行有常，不为尧存，不为桀亡。\"这是一种", "options": [{"label": "A", "text": "宿命论观点"}, {"label": "B", "text": "唯意志论观点"}, {"label": "C", "text": "朴素唯物论观点"}, {"label": "D", "text": "机械唯物论观点"}], "answer": "C", "type": "single", "id": 66}, {"question": "有这样一道数学题，90%×90%×90%×90%×90%，其答案约是59%，90分看似一个非常不错的成绩，然而，在一项环环相扣的工作中，如果每一环都打点折扣，最后得到的成绩就是不及格。这蕴含的道理是", "options": [{"label": "A", "text": "肯定中包含着否定"}, {"label": "B", "text": "量变必然引起质变"}, {"label": "C", "text": "必然性通过偶然性开辟道路"}, {"label": "D", "text": "现实性和可能性相互转化"}], "answer": "A", "type": "single", "id": 67}, {"question": "鲁迅在评《三国演义》时说：\"至于写人，亦颇有失，以致欲显刘备之长厚而似畏，", "options": [{"label": "A", "text": "要区分事物的两重性"}, {"label": "B", "text": "要把握事物的度"}, {"label": "C", "text": "对事物既要肯定，又要否定"}, {"label": "D", "text": "要把事物看作一个整体"}], "answer": "B", "type": "single", "id": 68}, {"question": "\"先富--共富\"和\"台阶式\"发展战略体现了质量互变规律中：", "options": [{"label": "A", "text": "总的量变过程中部分质变的原理"}, {"label": "B", "text": "质变过程中量的扩张原理"}, {"label": "C", "text": "量变是质变的基础的原理"}, {"label": "D", "text": "质变是量变的必然结果的原理"}], "answer": "A", "type": "single", "id": 69}, {"question": "我国数学家华罗庚在一次报告中以\"一支粉笔多长为好\"为例来讲解他所倡导的优选法。对此，他解释道：\"每只粉笔都要丢掉一段一定短的粉笔头，但就这一点来说，愈长愈好。但太长了，使用起来很不方便，而且容易折断。每断一次，必然浪费一个粉笔头，反而不合适。因而就出现了粉笔多长合适的问题--这就是一个优选问题。\"所谓优选问题，从辩证法的角度看。就是要", "options": [{"label": "A", "text": "注重量的积累"}, {"label": "B", "text": "保持事物质的稳定性"}, {"label": "C", "text": "坚持适度原则"}, {"label": "D", "text": "全面考虑事物属性的多样性"}], "answer": "C", "type": "single", "id": 70}, {"question": "\"当一位杰出的老科学家说什么是可能的时候，他差不多总是对的；当他说什么都是不可能的时候，他差不多总是错的。\"这一名言的哲学意蕴是", "options": [{"label": "A", "text": "在科学研究中，经验是不可靠的"}, {"label": "B", "text": "事物的可能性是因人而异的"}, {"label": "C", "text": "世界上一切事物只有可能性，没有不可能性"}, {"label": "D", "text": "每代人所获得的真理性认识，既有绝对性，又有相对性"}], "answer": "D", "type": "single", "id": 71}, {"question": "有一则箴言：\"在溪水和岩石的斗争中，胜利的总是溪水，不是因为力量，而是因为坚持。\"\"坚持就是胜利\"的哲理在于", "options": [{"label": "A", "text": "必然性通过偶然性开辟道路"}, {"label": "B", "text": "肯定中包含着否定的因素"}, {"label": "C", "text": "量变必然引起质变"}, {"label": "D", "text": "有其因必有其果"}], "answer": "C", "type": "single", "id": 72}, {"question": "\"是就是，否是否，除此之外，都是鬼话。\"这一观点的错误在于", "options": [{"label": "A", "text": "它对否定的理解是孤立的、片面的"}, {"label": "B", "text": "它对肯定的理解是孤立的、片面的"}, {"label": "C", "text": "它否定了肯定与否定的对立统一关系"}, {"label": "D", "text": "它否认了事物发展的曲折性"}], "answer": "C", "type": "single", "id": 73}, {"question": "正确认识资本主义的历史必须", "options": [{"label": "A", "text": "否定资本主义的一切"}, {"label": "B", "text": "对资本主义采取全面肯定的态度"}, {"label": "C", "text": "借鉴并发展资本主义的经济制度"}, {"label": "D", "text": "鉴资本主义社会中反映人类文明进步的改良措施"}], "answer": "D", "type": "single", "id": 74}, {"question": "价值规律是通过商品交换中价格围绕价值上下波动表现出来的。这说明", "options": [{"label": "A", "text": "事物的发展是由可能性向现实性转化的过程"}, {"label": "B", "text": "必然性可以转化为偶然性"}, {"label": "C", "text": "事物的发展是由量变向质变转变的过程"}, {"label": "D", "text": "必然性通过偶然性为自己开辟道路"}], "answer": "D", "type": "single", "id": 75}, {"question": "\"从物到感觉和思想\"与\"从思想和感觉到物\"，这是", "options": [{"label": "A", "text": "唯物主义反映论与唯心主义先验论的对立"}, {"label": "B", "text": "经验论与唯理论的对立"}, {"label": "C", "text": "新认识论与旧认识论的对立"}, {"label": "D", "text": "可知论与不可知论的对立"}], "answer": "A", "type": "single", "id": 76}, {"question": "两条根本对立的认识路线是", "options": [{"label": "A", "text": "可知论与不可知论的对立"}, {"label": "B", "text": "唯物辩证法与形而上学的对立"}, {"label": "C", "text": "唯物主义反映论与唯心主义先验论的对立"}, {"label": "D", "text": "能动的革命的反映论与直观的被动的反映论的对立"}], "answer": "C", "type": "single", "id": 77}, {"question": "列宁说，\"没有革命的理论，就不会有革命的运动\"，这句话应理解为", "options": [{"label": "A", "text": "革命运动是由革命理论派生的"}, {"label": "B", "text": "革命理论是革命运动的基础"}, {"label": "C", "text": "革命理论对革命实践具有最终决定作用"}, {"label": "D", "text": "革命理论对革命实践具有重要指导作用"}], "answer": "D", "type": "single", "id": 78}, {"question": "\"人的智力是按照人如何学会改造自然界而发展的。\"这句话说明", "options": [{"label": "A", "text": "实践是认识的来源"}, {"label": "B", "text": "实践是认识发展的动力"}, {"label": "C", "text": "实践是认识的目的"}, {"label": "D", "text": "实践是检验认识正确与否的标准"}], "answer": "B", "type": "single", "id": 79}, {"question": "\"只有音乐才能激起人的音乐感；对于没有音乐感的耳朵来说，最美的音乐也毫无意义。\"这表明", "options": [{"label": "A", "text": "人的认识是主体与客体相互作用的过程和结果"}, {"label": "B", "text": "人的感觉能力决定认识的产生和发展"}, {"label": "C", "text": "人的认识能力是因人的生理结构决定的"}, {"label": "D", "text": "事物因人的感觉而存在"}], "answer": "A", "type": "single", "id": 80}, {"question": "人的视觉器官有感觉外界物体的光和颜色的功能。可见光的波长范围一般是380nm(纳米)到780nm，称为可见光谱。在可见光谱范围内，不同波长的辐射使人感觉到不同颜色，一般来说，700nm为红色，580nm为黄色，510nm为绿色，470nm为蓝色，400nm为紫色。这种现象表明", "options": [{"label": "A", "text": "人只能认识外界物体作用于感官形成的感觉"}, {"label": "B", "text": "人的感觉中包含着对外界事物信息的选择、加工和转换"}, {"label": "C", "text": "人的感官所具有的生理阈限是人的认识能力的界限"}, {"label": "D", "text": "人所形成的关于事物的感觉是人自身生理活动的结果"}], "answer": "B", "type": "single", "id": 81}, {"question": "一种认识是不是真理，要看它", "options": [{"label": "A", "text": "能否满足人的需要"}, {"label": "B", "text": "在实践中最终取得预期的结果"}, {"label": "C", "text": "能否付诸实践"}, {"label": "D", "text": "能否被多数人认可否"}], "answer": "B", "type": "single", "id": 82}, {"question": "在听完一位成功的企业家讲课后，一些来自企业的学员感到有些失望，便问他：\"你讲的那些内容我们也差不多知道，可为什么我们之间的差距会那么大呢？\"这位企业家回答说：\"那是因为你们仅是知道，而我却做到了，这就是我们的差别。\"这句话表明了实践高于理论认识，因为实践具有", "options": [{"label": "A", "text": "客观规律性"}, {"label": "B", "text": "直接现实性"}, {"label": "C", "text": "主体能动性"}, {"label": "D", "text": "普遍有效性"}], "answer": "B", "type": "single", "id": 83}, {"question": "\"知屋漏者在宇下，知政失者在朝野。\"这一古训蕴含的哲理是。", "options": [{"label": "A", "text": "人的经验是判断是非得失的根本尺度"}, {"label": "B", "text": "直接经验比间接经验更重要"}, {"label": "C", "text": "感性认识高于理性认识"}, {"label": "D", "text": "人民群众的直接经验即实践是认识的重要基础失者在朝野。\""}], "answer": "D", "type": "single", "id": 84}, {"question": "\"马克思列宁主义并没有结束真理 。\"主要说明马克思列宁主义", "options": [{"label": "A", "text": "还不是真理性的认识"}, {"label": "B", "text": "只是不完全的近似的真理"}, {"label": "C", "text": "是仍然要不断要发展的真理"}, {"label": "D", "text": "是暂时的正确的认识"}], "answer": "C", "type": "single", "id": 85}, {"question": "法国科学家路易·巴斯德说:\"在观察事物之际，机遇偏爱有准备的头脑。\"", "options": [{"label": "A", "text": "人们只有发挥主观能动性才能认识事物"}, {"label": "B", "text": "人们获得感性经验至关重要"}, {"label": "C", "text": "人们不仅要善于观察事物，而且要善于思考问题"}, {"label": "D", "text": "人们在认识事物时要有理性的指导"}], "answer": "D", "type": "single", "id": 86}, {"question": "\"人的思维是否具有真理性，这并不是一个理论的问题，而是一个实践的问题。人应该在实践中证明自己思维的真理性，即自己思维的现实性和力量，亦即自己思维的此岸", "options": [{"label": "A", "text": "实践是认识的来源和动力"}, {"label": "B", "text": "实践是检验认识是否具有真理性的唯一标准"}, {"label": "C", "text": "实践检验真理不需要理论指导"}, {"label": "D", "text": "认识活动与实践活动具有同样的作用和力量"}], "answer": "B", "type": "single", "id": 87}, {"question": "认识的本质是主体对：", "options": [{"label": "A", "text": "人的心灵活动的内省"}, {"label": "B", "text": "客观事物的直观反映"}, {"label": "C", "text": "客观事物的能动反映"}, {"label": "D", "text": "对客体的选择和建构"}], "answer": "C", "type": "single", "id": 88}, {"question": "任何科学理论都不能穷尽真理，只能在实践中不断开辟认识真理的道路。这说明：", "options": [{"label": "A", "text": "真理具有客观性"}, {"label": "B", "text": "真理具有绝对性"}, {"label": "C", "text": "真理具有相对性"}, {"label": "D", "text": "真理具有全面性"}], "answer": "C", "type": "single", "id": 89}, {"question": "科学家尼葛洛·庞蒂说:\"预测未来的最好办法就是把它创造出来。\"从认识和实", "options": [{"label": "A", "text": "认识总是滞后于实践"}, {"label": "B", "text": "实践和认识互为先导"}, {"label": "C", "text": "实践高于(理论的)认识，因为它不仅具有普遍性的品格，而且具有直接现实性的品格"}, {"label": "D", "text": "实践与认识是合一的"}], "answer": "C", "type": "single", "id": 90}, {"question": "真理的相对性应理解为:", "options": [{"label": "A", "text": "真理和谬误之间没有确定的界限"}, {"label": "B", "text": "对同一对象不同的乃至对立的认识都是真理"}, {"label": "C", "text": "真理的标准是多重的"}, {"label": "D", "text": "真理有待扩展和深化"}], "answer": "D", "type": "single", "id": 91}, {"question": "实践高于理论是因为实践具有", "options": [{"label": "A", "text": "普遍有用性的优点"}, {"label": "B", "text": "直接现实性的优点"}, {"label": "C", "text": "主观能动性的优点"}, {"label": "D", "text": "客观物质性的优点"}], "answer": "B", "type": "single", "id": 92}, {"question": "两条根本对立的认识路线是", "options": [{"label": "A", "text": "可知论和不可知论"}, {"label": "B", "text": "经验论和唯理论"}, {"label": "C", "text": "能动革命的反映论和直观被动的反映论"}, {"label": "D", "text": "唯物主义反映论和唯心主义先验论"}], "answer": "C", "type": "single", "id": 93}, {"question": "\"纸上得来终觉浅，绝知此事要躬行\"，陆游这一名句强调的是:", "options": [{"label": "A", "text": "实践是认识的来源"}, {"label": "B", "text": "实践是推动认识发展的动力"}, {"label": "C", "text": "实践是认识的目的"}, {"label": "D", "text": "间接经验毫无用处"}], "answer": "A", "type": "single", "id": 94}, {"question": "1978年关于真理标准大讨论是一场新的思想解放运动。实践之所以成为检验真理的唯一标准是由", "options": [{"label": "A", "text": "真理的主观性和实践的客观性所要求的"}, {"label": "B", "text": "真理的本性和实践的特点所决定的"}, {"label": "C", "text": "真理的属性和实践的功能所规定的"}, {"label": "D", "text": "真理的相对性和实践的决定性所预设的"}], "answer": "B", "type": "single", "id": 95}, {"question": "一个完整的认识过程是：", "options": [{"label": "A", "text": "感性认识--理性认识--感性认识"}, {"label": "B", "text": "实践--认识--实践"}, {"label": "C", "text": "感觉--知觉--表象"}, {"label": "D", "text": "概念--判断--推理"}], "answer": "B", "type": "single", "id": 96}, {"question": "任何科学理论都不能穷尽真理，只能在实践中不断开辟认识真理的道路。这说明：", "options": [{"label": "A", "text": "真理具有客观性"}, {"label": "B", "text": "真理具有绝对性"}, {"label": "C", "text": "真理具有相对性"}, {"label": "D", "text": "真理具有全面性"}], "answer": "C", "type": "single", "id": 97}, {"question": "\"真理和谬误的对立，只是在非常有限的范围内才有意义。\"这是", "options": [{"label": "A", "text": "形而上学观点"}, {"label": "B", "text": "辩证法观点"}, {"label": "C", "text": "诡辩论观点"}, {"label": "D", "text": "相对主义观点"}], "answer": "B", "type": "single", "id": 98}, {"question": "十月革命后列宁指出，\"对俄国来说，根据书本争论社会主义纲领的时代已经过去了，我深信已经一去不复返了。今天只能根据经验来谈社会主义\"。对这句话的正确理解是", "options": [{"label": "A", "text": "在社会主义建设中经验比理论更重要"}, {"label": "B", "text": "只能从经验不能从理论上认识社会主义"}, {"label": "C", "text": "应该在实践中不断丰富发展社会主义理论"}, {"label": "D", "text": "必须由实践来检验社会主义理论"}], "answer": "CD", "type": "multi", "id": 99}, {"question": "理性认识向实践飞跃的重要意义在于它使理性认识", "options": [{"label": "A", "text": "变成改造世界的物质力量"}, {"label": "B", "text": "接受实践的检验"}, {"label": "C", "text": "起着改变事物发展总趋势的作用"}, {"label": "D", "text": "发挥对实践的指导作用"}], "answer": "ABD", "type": "multi", "id": 100}, {"question": "\"谋事在人，成事在天\"是反映的___B___历史观", "options": [{"label": "A", "text": "唯物主义"}, {"label": "B", "text": "唯意志论"}, {"label": "C", "text": "宿命论"}, {"label": "D", "text": "循环论"}], "answer": "C", "type": "single", "id": 101}, {"question": "唯物史观认为，人类的第一个历史活动是", "options": [{"label": "A", "text": "吃喝穿住"}, {"label": "B", "text": "物质资料的生产"}, {"label": "C", "text": "人的自觉意识活动"}, {"label": "D", "text": "结成社会关系"}], "answer": "B", "type": "single", "id": 102}, {"question": "人类社会和自然界对立统一的基础是", "options": [{"label": "A", "text": "地理环境"}, {"label": "B", "text": "劳动"}, {"label": "C", "text": "人口的生产和再生产"}, {"label": "D", "text": "物质资料的生产方式"}], "answer": "B", "type": "single", "id": 103}, {"question": "社会存在是指社会的物质生活条件，它有多方面的内容，其中最能集中体现人类社会物质性的是", "options": [{"label": "A", "text": "社会形态"}, {"label": "B", "text": "地理环境"}, {"label": "C", "text": "生产方式"}, {"label": "D", "text": "人口因素"}], "answer": "C", "type": "single", "id": 104}, {"question": "\"许多事情我们可以讲一千个理由、一万个理由，但老百姓吃不上饭，就没有理由。'民", "options": [{"label": "A", "text": "人们首先必须吃、喝、住、穿，才能从事政治、科技、艺术、宗教等活动"}, {"label": "B", "text": "人的生理需求是历史的基础"}, {"label": "C", "text": "人的自然属性决定着人的本质"}, {"label": "D", "text": "人的物质欲望是社会发展的根本动力"}], "answer": "A", "type": "single", "id": 105}, {"question": "\"文化蕴藏着巨大的力，这种'力'不同于物理学上的'力'，物理的'力'是人类用来'化'自然界的，文化的'力'是用来'化'自身的。\"这一说法表明", "options": [{"label": "A", "text": "文化具有培育和塑造人的功能"}, {"label": "B", "text": "文化构造了人的本质"}, {"label": "C", "text": "文化是社会发展的主导力量"}, {"label": "D", "text": "文化是历史进步的源泉"}], "answer": "A", "type": "single", "id": 106}, {"question": "列宁说：\"意识到自己的奴隶地位而与之斗争的奴隶，是革命家。没有意识到自己的奴隶地位而过着默默无言、浑浑噩噩、忍气吞声的奴隶生活的奴隶，是十足的奴隶。对奴隶生活的各种好处津津乐道，并对和善的奴隶主感激不尽，以至垂涎欲滴的奴隶，才是无耻之", "options": [{"label": "A", "text": "人的社会意识并不是社会存在的反映"}, {"label": "B", "text": "人的社会意识与社会存在是有不一致性"}, {"label": "C", "text": "人的社会意识中的各种形式之间相互作用"}, {"label": "D", "text": "人的社会意识具有历史继承性"}], "answer": "B", "type": "single", "id": 107}, {"question": "大众心理影响经济走势，能正确解释这一现象的观点是", "options": [{"label": "A", "text": "社会意识对社会存在具有决定作用"}, {"label": "B", "text": "社会心理可以左右社会发展的方向"}, {"label": "C", "text": "只有正确的社会意识才能影响社会的发展"}, {"label": "D", "text": "社会意识反作用于社会存在"}], "answer": "D", "type": "single", "id": 108}, {"question": "从众心理影响经济走势，能正确解释这一现象的观点是", "options": [{"label": "A", "text": "社会意识对社会存在具有决定作用"}, {"label": "B", "text": "社会心理可以左右社会发展方向"}, {"label": "C", "text": "只有正确的社会意识才能影响社会发展D社会意识反作用于社会存在"}], "answer": "D", "type": "single", "id": 109}, {"question": "费尔巴哈说过:\"皇宫中的人所想的，和茅屋中的人所想的是不同的。\"这是因为", "options": [{"label": "A", "text": "分工造成社会意识的相对独立性"}, {"label": "B", "text": "对于不同的个人而言，他们不可能有共同的意识"}, {"label": "C", "text": "主观能动性的正确发挥受主观因素的制约"}, {"label": "D", "text": "人的社会意识，取决于他们的社会地位、生活环境等社会物质生活状况"}], "answer": "D", "type": "single", "id": 110}, {"question": "社会意识相对独立性的最突出表现在于它", "options": [{"label": "A", "text": "同社会存在发展的不同步性"}, {"label": "B", "text": "具有历史的继承性"}, {"label": "C", "text": "对社会存在具有能动的反作用"}, {"label": "D", "text": "同社会经济的发展具有不平衡性"}], "answer": "C", "type": "single", "id": 111}, {"question": "社会意识相对独立性的最突出表现是", "options": [{"label": "A", "text": "社会意识的历史继承性"}, {"label": "B", "text": "各种社会意识之间的相互影响"}, {"label": "C", "text": "社会意识对社会存在的反作用"}, {"label": "D", "text": "社会意识对社会存在变化上的滞后性"}], "answer": "C", "type": "single", "id": 112}, {"question": "衡量生产力水平的客观尺度是", "options": [{"label": "A", "text": "劳动工具的状况"}, {"label": "B", "text": "劳动者的素质"}, {"label": "C", "text": "劳动对象的广度和深度"}, {"label": "D", "text": "劳动产品的数量和质量"}], "answer": "A", "type": "single", "id": 113}, {"question": "先进生产力的集中体现和主要标志是", "options": [{"label": "A", "text": "管理方式"}, {"label": "B", "text": "劳动对象"}, {"label": "C", "text": "劳动者"}, {"label": "D", "text": "科学技术"}], "answer": "D", "type": "single", "id": 114}, {"question": "衡量生产力水平的客观尺度是", "options": [{"label": "A", "text": "劳动工具的状况"}, {"label": "B", "text": "劳动者的素质"}, {"label": "C", "text": "劳动对象的广度和深度"}, {"label": "D", "text": "劳动产品的数量和质量"}], "answer": "A", "type": "single", "id": 115}, {"question": "先进生产力的集中体现和主要标志是", "options": [{"label": "A", "text": "管理方式"}, {"label": "B", "text": "劳动对象"}, {"label": "C", "text": "劳动者"}, {"label": "D", "text": "科学技术"}], "answer": "D", "type": "single", "id": 116}, {"question": "社会形态是", "options": [{"label": "A", "text": "社会存在和社会意识的统一"}, {"label": "B", "text": "地理环境、人口因素和物质资料生产方式的统一"}, {"label": "C", "text": "国体和政体的统一"}, {"label": "D", "text": "经济基础和上层建筑的统一"}], "answer": "D", "type": "single", "id": 117}, {"question": "推动社会经济发展并决定社会经济制度变革的经济规律是", "options": [{"label": "A", "text": "价值规律"}, {"label": "B", "text": "剩余价值规律"}, {"label": "C", "text": "社会基本经济规律"}, {"label": "D", "text": "生产关系一定要适合生产力状况的规律"}], "answer": "D", "type": "single", "id": 118}, {"question": "生产关系是人们在生产过程中结成的", "options": [{"label": "A", "text": "人与自然的关系"}, {"label": "B", "text": "人与人的物质利益关系"}, {"label": "C", "text": "管理与被管理的关系"}, {"label": "D", "text": "分工协作关系"}], "answer": "B", "type": "single", "id": 119}, {"question": "划分生产关系类型的基本标志是", "options": [{"label": "A", "text": "产品的分配形式"}, {"label": "B", "text": "人们在生产中的地位"}, {"label": "C", "text": "生产资料的所有制形式"}, {"label": "D", "text": "生产关系与生产力的矛盾性质"}], "answer": "C", "type": "single", "id": 120}, {"question": "制约人的行为和动机的根本条件是", "options": [{"label": "A", "text": "传统意识"}, {"label": "B", "text": "生产方式"}, {"label": "C", "text": "阶级关系"}, {"label": "D", "text": "政治制度"}], "answer": "B", "type": "single", "id": 121}, {"question": "社会主义社会发展生产力的根本目的是", "options": [{"label": "A", "text": "建立以公有制为主体的多种所有制形式"}, {"label": "B", "text": "实行以按劳分配为主体的多种分配方式"}, {"label": "C", "text": "消灭剥削和消除两极分化"}, {"label": "D", "text": "实现社会成员的共同富裕和全面发展"}], "answer": "D", "type": "single", "id": 122}, {"question": "我国社会主义初级阶段实行以公有制为主体、多种所有制经济共同发展的基本经济制度的理论依据是", "options": [{"label": "A", "text": "对立统一规律"}, {"label": "B", "text": "唯物辩证法普遍联系的原理"}, {"label": "C", "text": "上层建筑必须适合经济基础发展要求的规律"}, {"label": "D", "text": "生产关系必须适合生产力性质的规律"}], "answer": "D", "type": "single", "id": 123}, {"question": "1981年党的十一届六中全会通过《关于建国以来党的若干历史问题的建议》对我国社会主要矛盾作了规范的表述：\"社会主义改造完成以后，我国所要解决的主要矛盾，是人民日益增长的物质文化需要同落后的社会生产之间的矛盾。\"我国社会主要矛盾的主要方面将长期是", "options": [{"label": "A", "text": "生产力不断发展的要求"}, {"label": "B", "text": "生产力落后"}, {"label": "C", "text": "经济文化发展不平衡"}, {"label": "D", "text": "人民日益增长的物质文化需要"}], "answer": "B", "type": "single", "id": 124}, {"question": "下列各组社会意识诸形式中，全部属于意识形态范围的是", "options": [{"label": "A", "text": "法律思想、哲学、宗教"}, {"label": "B", "text": "法律思想、逻辑学、宗教"}, {"label": "C", "text": "政治思想、艺术、语言学"}, {"label": "D", "text": "自然科学、道德、宗教"}], "answer": "A", "type": "single", "id": 125}, {"question": "\"手推磨产生的是封建主的社会，蒸汽磨产生的是工业资本家的社会\"，这句话揭示了", "options": [{"label": "A", "text": "生产工具是衡量生产力水平的重要尺度"}, {"label": "B", "text": "科学技术是第一生产力"}, {"label": "C", "text": "社会形态的更替有其一定的顺序性"}, {"label": "D", "text": "物质生产的发展需要建立相应的生产关系"}], "answer": "A", "type": "single", "id": 126}, {"question": "在社会生活中，上层建筑对于社会发展的促进或阻碍作用取决于", "options": [{"label": "A", "text": "国家政权的性质"}, {"label": "B", "text": "它所服务的经济基础的性质"}, {"label": "C", "text": "社会意识形态的性质"}, {"label": "D", "text": "它是否与经济基础相适应"}], "answer": "B", "type": "single", "id": 127}, {"question": "近年来马克思的《资本论》在西方一些国家销量大增。列宁曾说，马克思的《资本论》的成就之所以如此之大，是由于这本书使读者看到整个资本主义社会形态是个活生生的形态，既有\"骨骼\"，又有\"血肉\"。人类社会作为一种活的有机体，其\"骨骼\"系统是指", "options": [{"label": "A", "text": "地理环境、人口因素和生产方式等社会物质生活条件"}, {"label": "B", "text": "与一定的生产力相适应的生产关系"}, {"label": "C", "text": "建立在一定经济基础之上的政治法律制度及设施"}, {"label": "D", "text": "由政治法律思想、道德、宗教、哲学等构成的社会意识形态"}], "answer": "B", "type": "single", "id": 128}, {"question": "下列观点中，哪一个不属于生产关系对生产力有能动反作用原理：", "options": [{"label": "A", "text": "拔高的生产关系能使生产力获得\"跨越式\"发展"}, {"label": "B", "text": "生产关系适合生产力发展的客观要求时，就促进生产力发展"}, {"label": "C", "text": "生产关系不适合生产力发展的客观要求时，就阻碍生产力发展"}, {"label": "D", "text": "在一定条件下，生产关系对生产力的反作用尤为突出"}], "answer": "A", "type": "single", "id": 129}, {"question": "在社会生活中，上层建筑对于社会发展的促进或阻碍作用取决于", "options": [{"label": "A", "text": "国家政权的性质"}, {"label": "B", "text": "它所服务的经济基础的性质"}, {"label": "C", "text": "社会意识形态的性质"}, {"label": "D", "text": "它是否与经济基础相适应"}], "answer": "B", "type": "single", "id": 130}, {"question": "上层建筑对社会发展作用的性质取决于", "options": [{"label": "A", "text": "国家政权的阶级属性"}, {"label": "B", "text": "社会生产力的发展水平"}, {"label": "C", "text": "社会意识的性质和发展水平"}, {"label": "D", "text": "它所服务的经济基础的性质"}], "answer": "D", "type": "single", "id": 131}, {"question": "\"蒸汽、电力和自动纺织机甚至是比巴尔贝斯、拉斯拜尔和布朗基诸位公民", "options": [{"label": "A", "text": "科技革命是对统治阶级的极大威胁"}, {"label": "B", "text": "科技革命对变革社会制度具有直接的决定作用"}, {"label": "C", "text": "滥用科技革命的成果会对人类造成\"危险\""}, {"label": "D", "text": "科技革命导致社会政治革命"}], "answer": "D", "type": "single", "id": 132}, {"question": "人民群众既是历史的\"剧中人\"，又是历史的\"剧作者\"，这种观点是", "options": [{"label": "A", "text": "唯心主义"}, {"label": "B", "text": "折中主义"}, {"label": "C", "text": "历史唯物主义"}, {"label": "D", "text": "历史循环论"}], "answer": "C", "type": "single", "id": 133}, {"question": "卢梭在《论人类不平等的起源和基础》中说道：\"我认为，在人类的一切知识中，最有用但也最不完善的知识就是关于人的知识。\"马克思的唯物史观破解了人是什么这一\"斯芬克斯之谜\"，马克思在《关于费尔巴哈的提纲》中指出，人的本质在其现实性上是", "options": [{"label": "A", "text": "自然属性和社会属性的内在统一"}, {"label": "B", "text": "所有人共同属性的概括"}, {"label": "C", "text": "一切社会关系的总和"}, {"label": "D", "text": "自由理性的外化"}], "answer": "C", "type": "single", "id": 134}, {"question": "下列观点中，正确表达了人的本质的是", "options": [{"label": "A", "text": "人之初，性本善"}, {"label": "B", "text": "人天生是政治动物"}, {"label": "C", "text": "人是符号动物"}, {"label": "D", "text": "人的本质在其现实性上是一切社会关系的总和"}], "answer": "D", "type": "single", "id": 135}, {"question": "人的本质是", "options": [{"label": "A", "text": "自由"}, {"label": "B", "text": "平等"}, {"label": "C", "text": "民主"}, {"label": "D", "text": "社会关系的总和"}], "answer": "D", "type": "single", "id": 136}, {"question": "国家垄断资本主义对经济的干预", "options": [{"label": "A", "text": "从根本上解决了垄断资本主义国家的阶级矛盾"}, {"label": "B", "text": "改变了资本主义私有制的性质"}, {"label": "C", "text": "使资产阶级和工人阶级形成了利益一致"}, {"label": "D", "text": "没有改变劳动者受剥削的地位"}], "answer": "D", "type": "single", "id": 137}, {"question": "国家垄断资本主义的产生和发展，从根本上说是", "options": [{"label": "A", "text": "国内市场竞争的结果"}, {"label": "B", "text": "国际竞争激化的结果"}, {"label": "C", "text": "生产社会化和资本主义私人占有制之间矛盾发展的结果"}, {"label": "D", "text": "垄断统治加强的结果"}], "answer": "D", "type": "single", "id": 138}, {"question": "1984年1月3日，意大利人卡内帕给恩格斯写信，请求他为即将在日内瓦出版的《新纪元》周刊的创刊号题词，而且要求尽量用简短的字句来表述未来的社会主义纪元的基本思想，以区别于伟大诗人但丁对旧纪元所作的\"一些人统治，另一些人受苦难\"的界定。恩格斯回答说，这就是：\"代替那存在着阶级和阶级对立的资产阶级旧社会的，将是这样一个联合体，在那里，每个人的自由发展是一切人的自由发展的条件。\"这段话表明，马克思主义追求的根本价值目标是", "options": [{"label": "A", "text": "建立一个四海之内皆兄弟的大同世界"}, {"label": "B", "text": "实现人类永恒不变的普适价值"}, {"label": "C", "text": "建立一个自由、平等、博爱的理性王国"}, {"label": "D", "text": "实现人的自由而全面的发展"}], "answer": "D", "type": "single", "id": 139}, {"question": "国家垄断资本主义条件下，政府对经济生活进行干预和调节的实质是", "options": [{"label": "A", "text": "消除或防止经济危机的爆发"}, {"label": "B", "text": "维持资本主义经济稳定增长"}, {"label": "C", "text": "维护垄断资产阶级的整体利益和长远利益"}, {"label": "D", "text": "提高资本主义社会的整体福利水平"}], "answer": "C", "type": "single", "id": 140}, {"question": "马克思说：\"一切商品对它们的所有者是非使用价值，对它们的非所有者是使用价值。\"这句话表明", "options": [{"label": "A", "text": "有使用价值的不一定有价值"}, {"label": "B", "text": "商品的使用价值是对它的购买消费者而言的"}, {"label": "C", "text": "商品所有者同时获得使用价值和价值"}, {"label": "D", "text": "商品是使用价值和价值的对立统一"}], "answer": "B", "type": "single", "id": 141}, {"question": "商品内在的使用价值和价值的矛盾，其最完备的外在表现是", "options": [{"label": "A", "text": "商品与商品的对立"}, {"label": "B", "text": "具体劳动与抽象劳动的的对立"}, {"label": "C", "text": "私人劳动与社会劳动的对立"}, {"label": "D", "text": "商品与货币的对立"}], "answer": "D", "type": "single", "id": 142}, {"question": "在商品经济中，形成价值的抽象劳动的支出必须借助于", "options": [{"label": "A", "text": "资本主义生产方式"}, {"label": "B", "text": "剩余劳动"}, {"label": "C", "text": "商品的生产形式"}, {"label": "D", "text": "具体劳动"}], "answer": "D", "type": "single", "id": 143}, {"question": "不同的商品之所以能按一定的量的比例相交换，其原因在于它们", "options": [{"label": "A", "text": "有不同的使用价值"}, {"label": "B", "text": "可以满足人们不同的需要"}, {"label": "C", "text": "都是具体劳动的产物"}, {"label": "D", "text": "都凝结了一般人类劳动"}], "answer": "D", "type": "single", "id": 144}, {"question": "商品使用价值、交换价值和价值的关系是", "options": [{"label": "A", "text": "使用价值是价值的物质承担者，交换价值是价值的表现形式"}, {"label": "B", "text": "交换价值是价值的物质承担者，使用价值是价值的表现形式"}, {"label": "C", "text": "使用价值是价值的表现形式，交换价值是价值的基础"}, {"label": "D", "text": "使用价值是价值的基础，价值是交换价值的表现形式"}], "answer": "A", "type": "single", "id": 145}, {"question": "马克思说:\"如果物没有用，那么其中所包含的劳动也就没有用，不能算作劳动，因此不形成价值。\"这句话表明", "options": [{"label": "A", "text": "价值的存在以物的有用性为前提"}, {"label": "B", "text": "价值的存在与物的有用性互为前提"}, {"label": "C", "text": "只要物是有用的，它就有价值"}, {"label": "D", "text": "物越是有用，就越有价值"}], "answer": "A", "type": "single", "id": 146}, {"question": "如果部门劳动生产率下降，同一劳动在单位时间内创造的:", "options": [{"label": "A", "text": "使用价值量减少，单位产品的价值量增加"}, {"label": "B", "text": "使用价值量减少，单位产品的价值量减少"}, {"label": "C", "text": "价值量增加，单位产品的价值量增加"}, {"label": "D", "text": "价值量减少，单位产品的价值量减少"}], "answer": "A", "type": "single", "id": 147}, {"question": "下列经济行为中，属于货币执行流通手段职能的是", "options": [{"label": "A", "text": "顾客用10元钱可购买5斤苹果"}, {"label": "B", "text": "顾客购买5斤苹果，一周后付款10元"}, {"label": "C", "text": "顾客向水果店以每斤2元的价格预定5斤苹果"}, {"label": "D", "text": "顾客用l0元钱购买了5斤苹果"}], "answer": "D", "type": "single", "id": 148}, {"question": "马克思把商品转换成货币称为\"商品的惊险的跳跃\"，这个跳跃如果不成功，摔坏的不是商品，但一定是商品的占有者。这是因为只有商品变为货币", "options": [{"label": "A", "text": "货币才能转化为资本"}, {"label": "B", "text": "价值才能转化为使用价值"}, {"label": "C", "text": "抽象劳动才能转化为具体劳动"}, {"label": "D", "text": "私人劳动才能转化为社会劳动"}], "answer": "D", "type": "single", "id": 149}, {"question": "私有制基础上商品经济的基本矛盾是", "options": [{"label": "A", "text": "使用价值和价值的矛盾"}, {"label": "B", "text": "具体劳动和抽象劳动的矛盾"}, {"label": "C", "text": "私人劳动和社会劳动的矛盾"}, {"label": "D", "text": "脑力劳动和体力劳动的矛盾"}], "answer": "C", "type": "single", "id": 150}, {"question": "流通中的货币需要量是考察经济生活运行的重要指标，假设某国去年的商品价格总额为24万亿元，流通需要量为3亿元，若今年该国商品价格总额增长10%，其他条件不变，今年流通中需要的货币量为", "options": [{"label": "A", "text": "4.2亿元"}, {"label": "B", "text": "3.5亿元"}, {"label": "C", "text": "3.3亿元"}, {"label": "D", "text": "2.4亿元"}], "answer": "C", "type": "single", "id": 151}, {"question": "货币的本质是：", "options": [{"label": "A", "text": "商品价值的一般等价物"}, {"label": "B", "text": "商品交换的媒介物"}, {"label": "C", "text": "商品的等价物"}, {"label": "D", "text": "商品相对价值形成"}], "answer": "A", "type": "single", "id": 152}, {"question": "货币执行价值尺度的职能，因为货币", "options": [{"label": "A", "text": "自身也有价值"}, {"label": "B", "text": "是商品交换的媒介物"}, {"label": "C", "text": "有特殊的使用价值"}, {"label": "D", "text": "可作为支付手段"}], "answer": "A", "type": "single", "id": 153}, {"question": "如果部门劳动生产率下降，同一劳动在单位时间内创造的", "options": [{"label": "A", "text": "使用价值量减少，单位产品的价值量增加"}, {"label": "B", "text": "使用价值量减少，价值总量减少"}, {"label": "C", "text": "使用价值量增加，单位产品的价值量增加"}, {"label": "D", "text": "单位产品的价值量减少"}], "answer": "A", "type": "single", "id": 154}, {"question": "货币转化为资本的前提是", "options": [{"label": "A", "text": "商品的不等价交换"}, {"label": "B", "text": "小生产者有人身自由"}, {"label": "C", "text": "资本的原始积累"}, {"label": "D", "text": "劳动力成为商品"}], "answer": "D", "type": "single", "id": 155}, {"question": "劳动力成为商品是货币转化为资本的前提条件，这是因为", "options": [{"label": "A", "text": "货币所有者购买的劳动力能够带来剩余价值"}, {"label": "B", "text": "劳动力商品具有价值和使用价值"}, {"label": "C", "text": "资本家购买的是劳动力的价值"}, {"label": "D", "text": "劳动力自身的价值能够在消费过程中转移到新的商品中去"}], "answer": "A", "type": "single", "id": 156}, {"question": "分析资本主义生产过程是劳动过程和价值增殖过程的统一，关键是运用", "options": [{"label": "A", "text": "商品的二因素原理"}, {"label": "B", "text": "资本区分为不变资本和可变资本的原理"}, {"label": "C", "text": "资本区分为固定资本和流动资本的原理"}, {"label": "D", "text": "劳动的二重性原理"}], "answer": "D", "type": "single", "id": 157}, {"question": "马克思通过对资本主义生产中价值增殖过程的分析，把雇佣工人的劳动时间分为", "options": [{"label": "A", "text": "生产使用价值的时间和生产价值的时间"}, {"label": "B", "text": "转移旧价值的时间和创造新价值的时间"}, {"label": "C", "text": "生产生产资料价值的时间和生产剩余价值的时间"}, {"label": "D", "text": "再生产劳动力价值的时间和生产剩余价值的时间"}], "answer": "D", "type": "single", "id": 158}, {"question": "假设原来工作日为8小时，其中必要劳动时间为4小时，剩余劳动时间为4小时，若分别采用绝对剩余价值生产方法和相对剩余价值生产方法，使剩余劳动时间各延长2小时，则它们的剩余价值率应分别为", "options": [{"label": "A", "text": "150%，100%"}, {"label": "B", "text": "150%，200%"}, {"label": "C", "text": "150%，300%"}, {"label": "D", "text": "100%，200%"}], "answer": "C", "type": "single", "id": 159}, {"question": "某资本家工厂共有资本200万元，其中一次生产耗费不变资本100万元，购买劳动力部分为80万元，生产出商品价值300万元。该资本家的剥削率是：", "options": [{"label": "A", "text": "300%"}, {"label": "B", "text": "200%"}, {"label": "C", "text": "150%"}, {"label": "D", "text": "100%"}], "answer": "C", "type": "single", "id": 160}, {"question": "资本家获得相对剩余价值是", "options": [{"label": "A", "text": "工作日绝对延长的结果"}, {"label": "B", "text": "工人工资低于劳动力价值的结果"}, {"label": "C", "text": "劳动力供过于求的结果"}, {"label": "D", "text": "技术进步和生产率提高的结果"}], "answer": "D", "type": "single", "id": 161}, {"question": "某资本家投资100万元，资本有机构成为4:1，m′=100%,一年周转四次，其年剩余价值量和年剩余价值率分别是", "options": [{"label": "A", "text": "80万，100%"}, {"label": "B", "text": "40万，400%"}, {"label": "C", "text": "40万，100%"}, {"label": "D", "text": "80万，400%"}], "answer": "D", "type": "single", "id": 162}, {"question": "某资本家工厂共有资本200万元，其中一次生产耗费不变资本100万元，购买劳动力部分为80万元，生产出商品价值300万元。该资本家的剥削率是：", "options": [{"label": "A", "text": "300%"}, {"label": "B", "text": "200%"}, {"label": "C", "text": "150%"}, {"label": "D", "text": "100%"}], "answer": "C", "type": "single", "id": 163}, {"question": "资本循环的三种职能形式是", "options": [{"label": "A", "text": "产业资本、商业资本、借贷资本"}, {"label": "B", "text": "固定资本、流动资本、生产资本"}, {"label": "C", "text": "货币资本、生产资本、商品资本"}, {"label": "D", "text": "不变资本、可变资本、流通资本"}], "answer": "C", "type": "single", "id": 164}, {"question": "某棉纺厂因棉花价格上涨而增加了资本的垫支，它影响该厂的", "options": [{"label": "A", "text": "资本的技术构成"}, {"label": "B", "text": "资本的价值构成"}, {"label": "C", "text": "资本物资构成"}, {"label": "D", "text": "资本有机构成"}], "answer": "B", "type": "single", "id": 165}, {"question": "某钢铁厂因铁矿石价格上涨，增加了该厂的预付资本数量，这使得该厂的资本构成发生了变化，所变化的资本构成是", "options": [{"label": "A", "text": "资本技术构成"}, {"label": "B", "text": "资本物质构成"}, {"label": "C", "text": "资本价值构成"}, {"label": "D", "text": "资本有机构成"}], "answer": "C", "type": "single", "id": 166}, {"question": "2011年9月以来，美国爆发了\"占领华尔街\"抗议运动，示威者打出\"我们是99%\"的标语，向极富阶层表示不满。漫画显示的美国社会财富占有的两极分化是资本主义制度下", "options": [{"label": "A", "text": "劳资冲突的集中体现"}, {"label": "B", "text": "生产社会化的必然产物"}, {"label": "C", "text": "资本积累的必然趋势"}, {"label": "D", "text": "虚拟资本泡沫化的恶果"}], "answer": "C", "type": "single", "id": 167}, {"question": "资本家竟相改进技术的直接动因", "options": [{"label": "A", "text": "降低劳动力的价值"}, {"label": "B", "text": "追逐超额剩余价值"}, {"label": "C", "text": "获得绝对剩余价值"}, {"label": "D", "text": "获得相对剩余价值"}], "answer": "B", "type": "single", "id": 168}, {"question": "商业资本作为一种独立的职能资本，也获得平均利润，其直接原因是", "options": [{"label": "A", "text": "商业部门和产业部门之间的竞争和资本转移"}, {"label": "B", "text": "产业资本家为销售商品将部分利润让渡给商业资本家"}, {"label": "C", "text": "商业资本家加强对商业雇员的剥削"}, {"label": "D", "text": "产业部门将工人创造的一部分剩余价值分割给商业部门"}], "answer": "A", "type": "single", "id": 169}, {"question": "划分固定资本和流动资本的根据是:", "options": [{"label": "A", "text": "生产资本不同部分在价值形成中的作用不同"}, {"label": "B", "text": "生产资本不同部分在剩余价值生产中的作用不同"}, {"label": "C", "text": "生产资本不同部分的价值转移方式不同"}, {"label": "D", "text": "生产资本不同部分的价值周转方式不同"}], "answer": "D", "type": "single", "id": 170}, {"question": "资本主义经济危机呈现出周期性的原因在于", "options": [{"label": "A", "text": "资本主义基本矛盾"}, {"label": "B", "text": "资本主义基本矛盾运动的特点"}, {"label": "C", "text": "资本主义阶级矛盾的日益尖锐"}, {"label": "D", "text": "资本主义再生产的周期性"}], "answer": "B", "type": "single", "id": 171}, {"question": "资本主义经济危机的实质是", "options": [{"label": "A", "text": "生产过剩的危机"}, {"label": "B", "text": "生产不足的危机"}, {"label": "C", "text": "生产相对过剩的危机"}, {"label": "D", "text": "生产绝对过剩的危机"}], "answer": "C", "type": "single", "id": 172}, {"question": "资本主义经济危机呈现出周期性的原因在于", "options": [{"label": "A", "text": "资本主义基本矛盾"}, {"label": "B", "text": "资本主义基本矛盾运动的特点"}, {"label": "C", "text": "资本主义阶级矛盾的日益尖锐"}, {"label": "D", "text": "资本主义再生产的周期性"}], "answer": "B", "type": "single", "id": 173}, {"question": "19世纪中叶，马克思恩格斯把社会主义由空想变为科学，奠定这一飞跃的理论基石是", "options": [{"label": "A", "text": "阶级斗争学说"}, {"label": "B", "text": "劳动价值论"}, {"label": "C", "text": "唯物史观"}, {"label": "D", "text": "剩余价值理论"}], "answer": "CD", "type": "multi", "id": 174}, {"question": "马克思主义是", "options": [{"label": "A", "text": "以世界的本质及其发展的一般规律为根本研究对象，是关于世界的普遍本质及其发展的一般规律的科学"}, {"label": "B", "text": "是关于人类社会发展的一般规律，资本主义发展和转变为社会主义，以及社会主义和共产主义发展普遍规律的科学"}, {"label": "C", "text": "马克思主义是一种意识形态，即现代无产阶级的意识形态"}, {"label": "D", "text": "是关于无产阶级和人类解放的科学"}], "answer": "ABCD", "type": "multi", "id": 175}, {"question": "马克思主义是在吸收了几千年来人类思想和文化发展中的一切优秀成果，尤其是在批判地继承、吸收人类19世纪所创造的优秀成果合理成分的基础上，在总结资本主义制度发展和工人阶级斗争实践基础上创立和发展起来的。主要有", "options": [{"label": "A", "text": "德国古典哲学"}, {"label": "B", "text": "英国古典政治经济学"}, {"label": "C", "text": "法国英国的空想社会主义"}, {"label": "D", "text": "复辟时期的历史学家的学说"}], "answer": "ABC", "type": "multi", "id": 176}, {"question": "关于龙的形象，自古以来就有\"角似鹿，头似驼，眼似兔，项似蛇，腹似鹰，鳞似", "options": [{"label": "A", "text": "观念的东西是转入人脑并在人脑中改造过的物质的东西"}, {"label": "B", "text": "一切观念都是现实的模仿"}, {"label": "C", "text": "虚幻的观念也是对事物本质的反映"}, {"label": "D", "text": "任何观念都可以从现实世界中找到其物质原形"}], "answer": "AD", "type": "multi", "id": 177}, {"question": "鲁迅说过\"描神画鬼，毫无对证，本可以专靠神思，所谓'天马行空'地挥写了。然而他们写出来的却是三只眼、长颈子，也就是在正常的人体身上增加了眼睛一只，拉长了颈子", "options": [{"label": "A", "text": "人的头脑中主观自生的"}, {"label": "B", "text": "人脑对客观世界的歪曲反映"}, {"label": "C", "text": "人脑对鬼神的虚幻反映"}, {"label": "D", "text": "人按照自己的形象想像出来的"}], "answer": "BD", "type": "multi", "id": 178}, {"question": "对于同一棵大树，在木匠眼中是木材，画家看到的是色彩与基调，植物学家看到的是它的形态特征，这是由于", "options": [{"label": "A", "text": "人的感觉受理性指导"}, {"label": "B", "text": "人的认识具有能动性"}, {"label": "C", "text": "意识建构认识对象"}, {"label": "D", "text": "已有的认识影响感觉活动"}], "answer": "ABD", "type": "multi", "id": 179}, {"question": "据媒体报道，美国哥伦比亚大学的社会学家利用互联网技术做了一次实验，证明只要通过\"电子邮件的6次信息接力\"，一个人就可以同世界上任何一个陌生人联系上。这表明", "options": [{"label": "A", "text": "世界是相互联系的统一整体"}, {"label": "B", "text": "事物之间的联系都是人为的"}, {"label": "C", "text": "世界的普遍联系是通过\"中介\"实现的"}, {"label": "D", "text": "信息是世界普遍联系的基础"}], "answer": "AC", "type": "multi", "id": 180}, {"question": "某地乡村公路边有很多柿子园。金秋时节，农民采摘柿子时，最后总要在树上留一些熟透的柿子。农民们说，这是留约喜鹊的食物。每到冬天，喜鹊都在果树上筑巢过冬，到冬天也不飞走，整天忙着捕捉果树上的虫子，从而保证了来年柿子的丰收。从这个实例中，我们受到的启示是：", "options": [{"label": "A", "text": "事物之间有其固有的客观联系"}, {"label": "B", "text": "人们可以发现并利用规律来实现自己的目的"}, {"label": "C", "text": "人与自然的关系是相互利用的关系"}, {"label": "D", "text": "保持生态的平衡是人类生存发展的必要条件"}], "answer": "ABD", "type": "multi", "id": 181}, {"question": "\"白马非马\"的命题", "options": [{"label": "A", "text": "割裂了矛盾的同一性和斗争性的关系"}, {"label": "B", "text": "揭示了主要矛盾和次要矛盾的关系"}, {"label": "C", "text": "割裂了矛盾的普遍性和特殊性的关系"}, {"label": "D", "text": "割裂了共性和个性的关系"}], "answer": "CD", "type": "multi", "id": 182}, {"question": "在下列命题中，包含有辩证法思想的有", "options": [{"label": "A", "text": "易穷则变，变则通，通则久"}, {"label": "B", "text": "祸兮福之所倚，福兮祸之所伏"}, {"label": "C", "text": "道之大原处于天，天不变，道亦不变"}, {"label": "D", "text": "天下之势，循则极，极则反"}], "answer": "ABD", "type": "multi", "id": 183}, {"question": "西周末年思想家史伯说：\"和实生物，同则不继。以它平它谓之和，故能丰长而物归", "options": [{"label": "A", "text": "矛盾的同一是包含差别的同一"}, {"label": "B", "text": "对立面的统一是事物发展的动力"}, {"label": "C", "text": "不包含内部差别的事物就不能存在和发展"}, {"label": "D", "text": "矛盾的一方只有克服另一方才能达到统一"}], "answer": "ABC", "type": "multi", "id": 184}, {"question": "马克思主义哲学中的辩证法、认识论、历史观在本质上是一致的，体现这种一致性", "options": [{"label": "A", "text": "个别--一般--个别"}, {"label": "B", "text": "实践--认识--实践"}, {"label": "C", "text": "群众--领导--群众"}, {"label": "D", "text": "团结--批评--团结"}], "answer": "ABC", "type": "multi", "id": 185}, {"question": "唯物辩证法就其本质来说是批判的、革命的，因为它", "options": [{"label": "A", "text": "认为凡是现存的都是应当灭亡的"}, {"label": "B", "text": "对每一种既成的形式都从其暂时性方面去理解和对待"}, {"label": "C", "text": "认为事物变化发展只有间断性，没有连续性"}, {"label": "D", "text": "在对现存事物的肯定理解中包含对现存事物的否定理解"}], "answer": "ABD", "type": "multi", "id": 186}, {"question": "辩证否定观的基本内容是", "options": [{"label": "A", "text": "否定是事物的自我否定，是事物内部矛盾运动的结果"}, {"label": "B", "text": "否定是事物发展的环节"}, {"label": "C", "text": "否定是新旧事物联系的环节"}, {"label": "D", "text": "辩证否定的实质是\"扬弃\"，即新事物对旧事物既批判又继承，既克服其消极因素又保留其积极因素。"}], "answer": "ABCD", "type": "multi", "id": 187}, {"question": "古语说：\"奢糜之始，危亡之渐。\"这句话是说，奢侈逐步发展会导致危亡。其中包含的哲学道理有", "options": [{"label": "A", "text": "现象是本质的外部表现"}, {"label": "B", "text": "特殊性中包含着普遍性"}, {"label": "C", "text": "量变是质变的必要准备"}, {"label": "D", "text": "质变是量变的必然结果"}], "answer": "CD", "type": "multi", "id": 188}, {"question": "社会主义在发展过程中出现挫折和反复，这表明", "options": [{"label": "A", "text": "新生事物的成长不是一帆风顺的"}, {"label": "B", "text": "事物发展的道路是螺旋式的"}, {"label": "C", "text": "社会发展的客观趋势不是不可以改变的"}, {"label": "D", "text": "历史有时会向后作巨大的跳跃"}], "answer": "ABD", "type": "multi", "id": 189}, {"question": "马克思说：\"社会生活本质上是实践的\"，这一命题的主要含义是", "options": [{"label": "A", "text": "实践是社会历史的主体"}, {"label": "B", "text": "实践是社会历史的本体"}, {"label": "C", "text": "实践是社会生活的本质内容"}, {"label": "D", "text": "实践是人类社会的存在方式"}], "answer": "CD", "type": "multi", "id": 190}, {"question": "社会的物质性主要表现在", "options": [{"label": "A", "text": "人类社会依赖于自然界，是整个物质世界的组成部分"}, {"label": "B", "text": "人们谋取物质生活资料的实践活动虽然有意识作指导，但仍然是以物质力量改造物质力量的活动，仍然是物质性的活动。"}, {"label": "C", "text": "物质资料的生产方式是人类社会存在和发展的基础"}, {"label": "D", "text": "社会生产关系本质上是物质关系"}], "answer": "ABCD", "type": "multi", "id": 191}, {"question": "右边这幅漫画对于我们认识人与自然关系的警示意义在于", "options": [{"label": "A", "text": "人类过分陶醉于对自然界的胜利将受到自然界的报复"}, {"label": "B", "text": "人与自然关系的紧张来自于不当的人类实践方式"}, {"label": "C", "text": "人与自然的关系本质上是对立的"}, {"label": "D", "text": "人类依附于自然是摆脱自身困境的根本出路"}], "answer": "AB", "type": "multi", "id": 192}, {"question": "一位科学家说:\"我们今天生活着的世界，与其说是自然世界，还不如说是人造或人", "options": [{"label": "A", "text": "科学技术越来越成为人类改造世界的伟大力量"}, {"label": "B", "text": "人类世界是人的实践活动对象化的结果"}, {"label": "C", "text": "人造的或人为的世界是唯一存在的世界"}, {"label": "D", "text": "自在自然日益转化为人化自然"}], "answer": "ABD", "type": "multi", "id": 193}, {"question": "人对物质世界的实践把握是在实践的运行过程中实现的，其基本环节有", "options": [{"label": "A", "text": "区分实践活动的主体与客体"}, {"label": "B", "text": "确立实践目的和实践方案"}, {"label": "C", "text": "实践主体依据目的、方案，借助手段作用于客体"}, {"label": "D", "text": "完成、检验和评价实践活动的结果，进行反馈调节"}], "answer": "BCD", "type": "multi", "id": 194}, {"question": "理性认识向实践飞跃的重要意义在于它使理性认识", "options": [{"label": "A", "text": "变成改造世界的物质力量"}, {"label": "B", "text": "接受实践的检验"}, {"label": "C", "text": "起着改变事物发展总趋势的作用"}, {"label": "D", "text": "发挥对实践的指导作用"}], "answer": "ABD", "type": "multi", "id": 195}, {"question": "1971年，迪斯尼乐园的路径设计获得了\"世界最佳设计\"奖，设计师格罗培斯却说，", "options": [{"label": "A", "text": "要从生活实践中获取灵感"}, {"label": "B", "text": "要尊重群众的实际需求"}, {"label": "C", "text": "不要对自然事物做任何改变"}, {"label": "D", "text": "要对事物本来面目做直观反映"}], "answer": "AB", "type": "multi", "id": 196}, {"question": "科学家对1994年夏发生的彗星撞击木星的天文现象进行了准确的预报和大量的观察研", "options": [{"label": "A", "text": "世界是可以认识的"}, {"label": "B", "text": "人类已能预测一切自然现象"}, {"label": "C", "text": "人类对宇宙的认识正在不断深化"}, {"label": "D", "text": "人类对宇宙的认识是无止境的"}], "answer": "ACD", "type": "multi", "id": 197}, {"question": "19世纪英国作家惠兹里特说：\"一个除了书本以外一无所知的纯粹学者，必然对书本也是无知的。\"与这句话在内涵上相一致的名言还有", "options": [{"label": "A", "text": "纸上得来终觉浅，绝知此事要躬行"}, {"label": "B", "text": "尽信书，则不如无书"}, {"label": "C", "text": "感觉到了的东西我们不能离可理解它，只有理解了的东西才能更深刻地感觉它"}, {"label": "D", "text": "饱经风霜的老人与缺乏阅历的少年对同一句格言的理解是不同的"}], "answer": "ABD", "type": "multi", "id": 198}, {"question": "辩证唯物主义的认识论是以科学实践观为基础的能动的革命的反映论，这是因为", "options": [{"label": "A", "text": "它把实践的观点引入了认识论，全面地揭示了认识过程的唯物的性质"}, {"label": "B", "text": "它把辩证法应用于反映论，全面地揭示了认识过程的辩证的性质"}, {"label": "C", "text": "它是以实践观点和辩证观点为特征的反映论"}, {"label": "D", "text": "它既驳倒了唯心主义先验论和不可知主义怀疑论，又克服了旧唯物主义直观反映论的缺陷，实现了人类认识史上的变革。"}], "answer": "ABCD", "type": "multi", "id": 199}, {"question": "19世纪英国作家惠兹里特说：\"一个除了书本以外一无所知的纯粹学者，必然对书本也是无知的。\"与这句话在内涵上相一致的名言还有", "options": [{"label": "A", "text": "纸上得来终觉浅，绝知此事要躬行"}, {"label": "B", "text": "尽信书，则不如无书"}, {"label": "C", "text": "感觉到了的东西我们不能离可理解它，只有理解了的东西才能更深刻地感觉它"}, {"label": "D", "text": "饱经风霜的老人与缺乏阅历的少年对同一句格言的理解是不同的"}], "answer": "ABD", "type": "multi", "id": 200}, {"question": "唯心史观和唯物史观的根本对立表现在", "options": [{"label": "A", "text": "唯心史观认为社会意识决定社会存在，唯物史观认为社会存在决定社会意识"}, {"label": "B", "text": "唯心史观把社会历史看成是精神发展史，唯物史观认为物质资料的生产方式是社会发展的决定力量"}, {"label": "C", "text": "唯心史观根本否认社会历史的客观规律，唯物史观认为人类社会是合乎规律的辩证发展过程"}, {"label": "D", "text": "唯心史观根本否认人民群众在社会历史发展中的决定作用，唯物史观认为人民群众是历史的创造者"}], "answer": "ABCD", "type": "multi", "id": 201}, {"question": "劳动力是任何社会生产的基本要素，在特定的社会发展阶段和特定的历史条件下，劳动力作为一种特殊商品，其价值的构成包括", "options": [{"label": "A", "text": "维持劳动者自身生存所必需的生活资料的价值"}, {"label": "B", "text": "培养和训练劳动者所需要的费用"}, {"label": "C", "text": "劳动者繁育后代所必须的生活资料的价值"}, {"label": "D", "text": "劳动者在必要时间内创造的价值"}], "answer": "ABC", "type": "multi", "id": 202}, {"question": "下列有关历史创造者的观点中，属于唯物史观的有", "options": [{"label": "A", "text": "尊重社会发展规律与尊重人民群众历史主体地位是一致的"}, {"label": "B", "text": "历史活动是群众的事业"}, {"label": "C", "text": "人们自己创造自己的历史"}, {"label": "D", "text": "人们总是在既定条件下创造历史"}], "answer": "ABCD", "type": "multi", "id": 203}, {"question": "下述有关历史创造者的观点中，属于唯物史观的有", "options": [{"label": "A", "text": "人人创造历史"}, {"label": "B", "text": "历史活动是群众的事业"}, {"label": "C", "text": "人们自己创造自己的历史"}, {"label": "D", "text": "人们总是在既定条件下创造历史"}], "answer": "BCD", "type": "multi", "id": 204}, {"question": "在下列社会现象中，属于上层建筑的有", "options": [{"label": "A", "text": "国家政权"}, {"label": "B", "text": "政治法律制度"}, {"label": "C", "text": "生产资料私有制形式"}, {"label": "D", "text": "社会意识形态"}], "answer": "ABD", "type": "multi", "id": 205}, {"question": "1989年，时任美国国务院顾问的弗朗西斯·福山抛出了所谓的\"历史终结论\"，认为西方实行的自由民主制度是\"人类社会形态进步的终点\"和\"人类最后一种的统治形式\"。然而，20年来的历史告诉我们，终结的不是历史，而是西方的优越感。就在柏林墙倒塌20年后的2009年11月9日，BBC公布了一份对27国民众的调查。结果半数以上的受访者不满资本主义制度，此次调查的主办方之一的\"全球扫描\"公司主席米勒对媒体表示，这说明随着1989年柏林墙的倒塌资本主义并没有取得看上去的压倒性胜利，这一点在这次金融危机中表现的尤其明显，\"历史终结论\"的破产说明", "options": [{"label": "A", "text": "人们对社会发展某个阶段的认识不能代替社会发展的整个过程"}, {"label": "B", "text": "人类历史的发展的曲折性不会改变历史发展的前进性"}, {"label": "C", "text": "社会规律和自然规律一样都是作为一种盲目的无意识力量起作用"}, {"label": "D", "text": "一些国家社会发展的特殊形式不能否定历史发展的普遍规律"}], "answer": "ABD", "type": "multi", "id": 206}, {"question": "2011年，耶鲁大学出版了《马克思主义为什么是对的》一书，书中列举了当前西方社会10个典型的歪曲马克思主义的观点，其中一种观点认为，马克思主义将世间万物都归结于经济因素，艺术、宗教、政治、法律、道德都被简单地视为经济的反映，对人类历史错综复杂的本质视而不见，而试图建立一种非黑即白的单一历史观，上述观点是对马克思主义经济基础和上层建筑关系思想的严重歪曲，其表现为", "options": [{"label": "A", "text": "把社会历史发展的多重因素的综合作用歪曲为单一因素决定论"}, {"label": "B", "text": "把上层建筑和经济基础的相互作用歪曲为机械的单向作用"}, {"label": "C", "text": "把经济作为社会的\"基础\"所具有的归根到底的决定作用歪曲为唯一的决定作用"}, {"label": "D", "text": "把意识形态对社会历史始终具有的积极能动作用歪曲为消极被动作用"}], "answer": "ABC", "type": "multi", "id": 207}, {"question": "\"随着新生产力的获得......人们也就会改变自己的一切社会关系，手推磨产生的是封建主义的社会，蒸汽磨产生的是工业资本家的社会。\"这段话表明科学技术是", "options": [{"label": "A", "text": "历史上起推动作用的革命力量"}, {"label": "B", "text": "历史变革中的唯一决定性力量"}, {"label": "C", "text": "推动生产方式变革的重要力量"}, {"label": "D", "text": "一切社会变革中的自主性力量"}], "answer": "AC", "type": "multi", "id": 208}, {"question": "历史经验表明经济危机往往孕育着新的科技革命，1857年世界经济危机引发了电气革命，推动人类社会从蒸汽时代进入电气时代。1929年的世界经济危机，引发了电子革命推动人类社会从电气时代进入电子时代，由此证明", "options": [{"label": "A", "text": "科技革命是摆脱社会危机的根本出路"}, {"label": "B", "text": "科学技术是社会形态更替的根本标志"}, {"label": "C", "text": "社会实践的需要是科技发展的强大动力"}, {"label": "D", "text": "科技创新能够推动社会经济跨越式发展"}], "answer": "CD", "type": "multi", "id": 209}, {"question": "\"随着新生产力的获得......人们也就会改变自己的一切社会关系，手推磨产生的是封建主义的社会，蒸汽磨产生的是工业资本家的社会。\"这段话表明科学技术是", "options": [{"label": "A", "text": "历史上起推动作用的革命力量"}, {"label": "B", "text": "历史变革中的唯一决定性力量"}, {"label": "C", "text": "推动生产方式变革的重要力量"}, {"label": "D", "text": "一切社会变革中的自主性力量"}], "answer": "AC", "type": "multi", "id": 210}, {"question": "马克思指出：\"一个社会即使探索到了本身运动的自然规律，......它还是既不能跳过也不能用法令取消自然的发展阶段。但是它能缩短和减轻分娩的痛苦。\"这表明", "options": [{"label": "A", "text": "人类社会的发展是合规律性与合目的性的统一"}, {"label": "B", "text": "社会发展过程与自然界演变过程一样都是自觉的"}, {"label": "C", "text": "人的自觉选择在社会发展中具有重要作用"}, {"label": "D", "text": "人类总体历史进程是不可超越的"}], "answer": "ACD", "type": "multi", "id": 211}, {"question": "G-W-Gˊ是：", "options": [{"label": "A", "text": "货币资本的循环公式"}, {"label": "B", "text": "生产资本的循环公式"}, {"label": "C", "text": "商品资本的循环公式"}, {"label": "D", "text": "资本总公式"}], "answer": "AD", "type": "multi", "id": 212}, {"question": "决定和影响利润率高低的因素主要有", "options": [{"label": "A", "text": "剩余价值率的高低"}, {"label": "B", "text": "资本有机构成的高低"}, {"label": "C", "text": "资本周转速度的快慢"}, {"label": "D", "text": "不变资本的节约状况"}], "answer": "ABCD", "type": "multi", "id": 213}, {"question": "垄断高价和垄断低价并不否定价值规律，因为", "options": [{"label": "A", "text": "垄断价格的形成只是使价值规律改变了表现形式"}, {"label": "B", "text": "从整个社会看，商品的价格总额和价值总额是一致的"}, {"label": "C", "text": "垄断高价是把其他商品生产者的一部分利润转移到垄断高价的商品上"}, {"label": "D", "text": "垄断高价和垄断低价不能完全离开商品的价值"}], "answer": "ABCD", "type": "multi", "id": 214}, {"question": "下列现象掩盖资本主义剥削实质的是", "options": [{"label": "A", "text": "资本总是表现为一定的物"}, {"label": "B", "text": "不变资本只是剩余价值生产的条件"}, {"label": "C", "text": "资本主义工资是工人全部劳动的报酬"}, {"label": "D", "text": "资本主义利润是全部预付资本的产物"}], "answer": "CD", "type": "multi", "id": 215}, {"question": "剩余价值是", "options": [{"label": "A", "text": "雇佣工人在剩余劳动时间中创造的价值"}, {"label": "B", "text": "雇佣工人创造的新价值中超过劳动力价值的部分"}, {"label": "C", "text": "商品价值中补偿劳动力价值后的剩余部分"}, {"label": "D", "text": "商品价值中补偿资本消耗后的剩余部分"}], "answer": "ABCD", "type": "multi", "id": 216}, {"question": "价值规律作用的实现有赖于", "options": [{"label": "A", "text": "市场竞争"}, {"label": "B", "text": "劳动生产率的提高"}, {"label": "C", "text": "价格波动"}, {"label": "D", "text": "供求关系的变化"}], "answer": "ACD", "type": "multi", "id": 217}, {"question": "价值规律的内容和要求是", "options": [{"label": "A", "text": "商品的价值量由生产商品的社会必要劳动时间决定"}, {"label": "B", "text": "商品交换以商品的价值量为基础"}, {"label": "C", "text": "商品交换必须实行等价交换"}, {"label": "D", "text": "价格围绕价值上下波动"}], "answer": "ABC", "type": "multi", "id": 218}, {"question": "2008年由美国次贷危机引发了全球性的经济危机，很多西方人感叹这一次经济危机从根本上仍未超出一百多年前马克思在《资本论》中对资本主义经济危机的理论判断和精辟分析。马克思对资本主义经济危机科学分析的深刻性主要表现为", "options": [{"label": "A", "text": "指明经济危机的实质是生产过剩"}, {"label": "B", "text": "揭示造成相对过剩的制度原因是生产资料的资本主义私有制"}, {"label": "C", "text": "指出经济危机的深层根源是人性的贪婪"}, {"label": "D", "text": "强调政府对经济的干预是摆脱经济危机的根本出路"}], "answer": "AB", "type": "multi", "id": 219}, {"question": "人们往往将\"价\"、\"值\"两个字同金银财宝联系起来，而这两个字的偏旁却都是\"人\"，示意价值在\"人\"。马克思劳动价值理论透过商品交换的物与物的关系，揭示了商品价值的科学内涵，其主要观点有", "options": [{"label": "A", "text": "劳动是社会财富的唯一源泉"}, {"label": "B", "text": "具体劳动是商品价值的实体"}, {"label": "C", "text": "价值是凝结在商品中的一般人类劳动"}, {"label": "D", "text": "价值本质上体现了商品生产者之间的社会关系"}], "answer": "CD", "type": "multi", "id": 220}, {"question": "导致经济全球化迅猛发展的因素主要有", "options": [{"label": "A", "text": "科学技术的进步和生产力的发展"}, {"label": "B", "text": "跨国公司的发展"}, {"label": "C", "text": "世界多极化的发展"}, {"label": "D", "text": "各国市场化的改革"}], "answer": "ABD", "type": "multi", "id": 221}, {"question": "历史经验表明经济危机往往孕育着新的科技革命，1857年世界经济危机引发了电气革命，推动人类社会从蒸汽时代进入电气时代。1929年的世界经济危机，引发了电子革命推", "options": [{"label": "A", "text": "科技革命是摆脱社会危机的根本出路"}, {"label": "B", "text": "科学技术是社会形态更替的根本标志"}, {"label": "C", "text": "社会实践的需要是科技发展的强大动力"}, {"label": "D", "text": "科技创新能够推动社会经济跨越式发展"}], "answer": "CD", "type": "multi", "id": 222}, {"question": "提高资本周转速度给资本所有者带来的好处有", "options": [{"label": "A", "text": "节省预付资本"}, {"label": "B", "text": "增加剩余价值总量"}, {"label": "C", "text": "提高资本有机构成"}, {"label": "D", "text": "提高机器设备利用率"}], "answer": "ABD", "type": "multi", "id": 223}, {"question": "在商品经济运行中，价值、价格和供求三者之间的关系是", "options": [{"label": "A", "text": "价格受供求关系影响，围绕价值上下波动"}, {"label": "B", "text": "价格受价值影响，随供求关系变化而变化"}, {"label": "C", "text": "价格受价值决定，反映价值并反映供求关系"}, {"label": "D", "text": "价格受价值决定，受供求关系影响并制约供求关系"}], "answer": "ACD", "type": "multi", "id": 224}, {"question": "利润率表示全部资本的增值额度，提高利润率的途径有：", "options": [{"label": "A", "text": "提高剩余价值率"}, {"label": "B", "text": "提高资本有机构成"}, {"label": "C", "text": "加快资本周转速度"}, {"label": "D", "text": "节省不变资本"}], "answer": "ACD", "type": "multi", "id": 225}, {"question": "马克思把资本划分为不变资本和可变资本，其意义在于", "options": [{"label": "A", "text": "揭示了剩余价值的真正来源"}, {"label": "B", "text": "为计算剩余价值提供了科学依据"}, {"label": "C", "text": "为资本有机构成理论奠定了基础"}, {"label": "D", "text": "为计算资本周转速度提供了依据"}], "answer": "ABC", "type": "multi", "id": 226}, {"question": "随着剩余价值转化利润", "options": [{"label": "A", "text": "价值变转化为生产价格"}, {"label": "B", "text": "有些部门获得的利润高于本部门获得的剩余价值"}, {"label": "C", "text": "生产价格的变动不再以价值为基础"}, {"label": "D", "text": "有些部门获得的利润低于本部门获得的剩余价值"}], "answer": "BD", "type": "multi", "id": 227}, {"question": "提高资本周转速度给资本所有者带来的好处有", "options": [{"label": "A", "text": "提高剩余价值率"}, {"label": "B", "text": "增加年剩余价值量"}, {"label": "C", "text": "节省预付资本"}, {"label": "D", "text": "提高机器设备的利用率"}], "answer": "ABCD", "type": "multi", "id": 228}, {"question": "\"信用制度加速了生产力的物质上的发展和世界市场的形成，使这二者作为新生产形式的物质基础发展到一定的高度，是资本主义生产方式的历史使命。同时信用制度加速了这种矛盾的爆发，即危机，因而加强了旧生产方式的解体的各种因素。\"马克思的这一论述表明，资本主义信用制度", "options": [{"label": "A", "text": "已成为资本主义经济危机爆发的深层原因"}, {"label": "B", "text": "促进了建立社会主义生产方式的物质基础的形成"}, {"label": "C", "text": "加速了资本主义生产方式内部矛盾发展和解体要素的形成"}, {"label": "D", "text": "推动商品经济的发展，又加深了商品经济运行中的矛盾"}], "answer": "BCD", "type": "multi", "id": 229}, {"question": "同一劳动在同一时间内，当部门劳动生产率提高时会使", "options": [{"label": "A", "text": "单位商品的价值量降低"}, {"label": "B", "text": "商品的使用价值量增加"}, {"label": "C", "text": "单位商品的价值量不变"}], "answer": "AB", "type": "multi", "id": 230}, {"question": "通过对社会资本简单再生产实现过程中交换关系的分析，可以看出", "options": [{"label": "A", "text": "Ⅰc是通过第Ⅰ部类内部交换实现的"}, {"label": "B", "text": "Ⅱ（v+m）是通过第Ⅱ部类内部交换实现的"}, {"label": "C", "text": "Ⅰ（v+m）是通过和Ⅱ（v+m）交换实现的"}, {"label": "D", "text": "Ⅰ（v+m）是通过和Ⅱc交换实现的"}], "answer": "ABD", "type": "multi", "id": 231}, {"question": "马克思主义政治经济学对资本构成的理解是", "options": [{"label": "A", "text": "资本的技术构成是由生产的技术水平所决定的生产资料和劳动力之间的比例"}, {"label": "B", "text": "资本的价值构成是不变资本和可变资本这两部分资本价值之间的比例"}, {"label": "C", "text": "资本的有机构成是由资本的技术构成决定并反映技术构成变化的资本价值构成的构成"}, {"label": "D", "text": "在资本主义生产过程中，资本有机构成的提高是一般趋势"}], "answer": "ABCD", "type": "multi", "id": 232}, {"question": "2008年由美国次贷危机引发了全球性的经济危机，很多西方人感叹这一次经济危机从根本上仍未超出一百多年前马克思在《资本论》中对资本主义经济危机的理论判断和精辟分析。马克思对资本主义经济危机科学分析的深刻性主要表现为", "options": [{"label": "A", "text": "指明经济危机的实质是生产过剩"}, {"label": "B", "text": "揭示造成相对过剩的制度原因是生产资料的资本主义私有制"}, {"label": "C", "text": "指出经济危机的深层根源是人性的贪婪"}, {"label": "D", "text": "强调政府对经济的干预是摆脱经济危机的根本出路"}], "answer": "AB", "type": "multi", "id": 233}, {"question": "有一则寓言讲到：狐狸把鱼汤盛在平底的盘子里，请仙鹤来和它一起\"平等\"的喝", "options": [{"label": "A", "text": "法律名义上的平等掩盖着事实上的不平等"}, {"label": "B", "text": "这种形式上的平等即是资本主义的本质"}, {"label": "C", "text": "它的实质是将劳资之间经济利益的不平等合法化"}, {"label": "D", "text": "这种平等的权利是建立在财产不平等基础之上的权利"}], "answer": "AC", "type": "multi", "id": 234}, {"question": "同一劳动在同一时间内，当部门劳动生产率提高时会使", "options": [{"label": "A", "text": "单位商品的价值量降低"}, {"label": "B", "text": "商品的使用价值量增加"}, {"label": "C", "text": "单位商品的价值量不变"}, {"label": "D", "text": "单位商品的价值量提高"}], "answer": "AB", "type": "multi", "id": 235}, {"question": "通过对社会资本简单再生产实现过程中交换关系的分析，可以看出", "options": [{"label": "A", "text": "Ⅰc是通过第Ⅰ部类内部交换实现的"}, {"label": "B", "text": "Ⅱ（v+m）是通过第Ⅱ部类内部交换实现的"}, {"label": "C", "text": "Ⅰ（v+m）是通过和Ⅱ（v+m）交换实现的"}, {"label": "D", "text": "Ⅰ（v+m）是通过和Ⅱc交换实现的"}], "answer": "ABD", "type": "multi", "id": 236}, {"question": "商品的市场价格发生变化：", "options": [{"label": "A", "text": "与货币的价值量变化无关"}, {"label": "B", "text": "与商品的价值量变化有关"}, {"label": "C", "text": "与商品的生产价格变化无关"}, {"label": "D", "text": "与商品的供求变化有关"}], "answer": "BD", "type": "multi", "id": 237}, {"question": "利润率表示全部资本的增值额度，提高利润率的途径有：", "options": [{"label": "A", "text": "提高剩余价值率"}, {"label": "B", "text": "提高资本有机构成"}, {"label": "C", "text": "加快资本周转速度"}, {"label": "D", "text": "节省不变资本"}], "answer": "ACD", "type": "multi", "id": 238}, {"question": "\"信用制度加速了生产力的物质上的发展和世界市场的形成，使这二者作为新生产形式的物质基础发展到一定的高度，是资本主义生产方式的历史使命。同时信用制度加速了这种矛盾的爆发，即危机，因而加强了旧生产方式的解体的各种因素。\"马克思的这一论述表明，资本主义信用制度", "options": [{"label": "A", "text": "已成为资本主义经济危机爆发的深层原因"}, {"label": "B", "text": "促进了建立社会主义生产方式的物质基础的形成"}, {"label": "C", "text": "加速了资本主义生产方式内部矛盾发展和解体要素的形成"}, {"label": "D", "text": "推动商品经济的发展，又加深了商品经济运行中的矛盾"}], "answer": "BCD", "type": "multi", "id": 239}, {"question": "下面关于共产主义的描述,哪些是正确的", "options": [{"label": "A", "text": "共产主义是人类社会基本矛盾运动的必然产物"}, {"label": "B", "text": "共产主义是无产阶级用实际手段来追求实际目的的最实际的运动"}, {"label": "C", "text": "共产主义一个没有差异、没有矛盾的理想社会"}, {"label": "D", "text": "共产主义将实现人与人、人与自然高度的和谐和统一"}], "answer": "ABD", "type": "multi", "id": 240}, {"question": "深圳青年歌手丛飞在8年时间内，捐资上百万元资助了很多贫困山区的失学儿童，而自己却身患癌症，负债17万元。有人这样评价他：\"丛飞能够从帮助别人的过程中得到快乐。\"丛飞的行为表明", "options": [{"label": "A", "text": "人的价值不包含个人的价值选择和目标设计等主观方面"}, {"label": "B", "text": "人的价值的大小取决于对社会的贡献"}, {"label": "C", "text": "人的价值不仅表现在物质方面，更表现在精神方面"}, {"label": "D", "text": "社会价值的实现总是以个人价值的牺牲为代价"}], "answer": "BC", "type": "multi", "id": 241}, {"question": "对科学发展观的全面理解是", "options": [{"label": "A", "text": "第一要义是发展"}, {"label": "B", "text": "核心是以人为本"}, {"label": "C", "text": "基本要求是全面协调可持续"}, {"label": "D", "text": "根本方法是统筹兼顾"}], "answer": "ABCD", "type": "multi", "id": 242}, {"question": "在列宁时期，哪些是不符合俄国情况的建设社会主义道路的政策主张", "options": [{"label": "A", "text": "实行从资本主义向社会主义的直接过渡"}, {"label": "B", "text": "实行以取消商品货币关系为主要特征的战时共产主义政策"}, {"label": "C", "text": "实行以发展商品经济为主要特征的新经济政策"}, {"label": "D", "text": "实行工业现代化和农业集体化"}], "answer": "ABD", "type": "multi", "id": 243}, {"question": "马克思主义经典作家展望未来社会的科学立场和方法是", "options": [{"label": "A", "text": "在揭示人类社会发展一般规律的基础上指明社会发展的方向"}, {"label": "B", "text": "在剖析资本主义社会旧世界中阐发未来新世界的特点"}, {"label": "C", "text": "立足于揭示未来社会的一般特征，而不作空想的详尽描绘"}, {"label": "D", "text": "坚持发展观点，把对未来社会的科学预见看作是一个不断丰富发展的认识过程"}], "answer": "ABCD", "type": "multi", "id": 244}, {"question": "华罗庚生前曾说：\"我们最好把自己的生命看作是前人生命的延续，是现在人类共同的生命的一部分，同时也是后人生命的开端。如此延续下去，科学就会一天比一天更灿烂，社会就会一天比一天更美好。\"这段话对我们如何实现人的个人价值的教益是", "options": [{"label": "A", "text": "个人价值的实现与社会价值的实现是统一的"}, {"label": "B", "text": "个人价值的实现是一个历史过程"}, {"label": "C", "text": "个人价值的实现是社会价值实现的归宿"}, {"label": "D", "text": "个人价值的实现和个人生命的长短相一致"}], "answer": "ABC", "type": "multi", "id": 245}, {"question": "生产要素市场包括：", "options": [{"label": "A", "text": "土地市场"}, {"label": "B", "text": "商品市场"}, {"label": "C", "text": "资本市场"}, {"label": "D", "text": "劳动力市场"}], "answer": "ACD", "type": "multi", "id": 246}, {"question": "深圳青年歌手丛飞在8年时间内，捐资上百万元资助了很多贫困山区的失学儿童，", "options": [{"label": "A", "text": "人的价值不包含个人的价值选择和目标设计等主观方面"}, {"label": "B", "text": "人的价值的大小取决于对社会的贡献"}, {"label": "C", "text": "人的价值不仅表现在物质方面，更表现在精神方面"}, {"label": "D", "text": "社会价值的实现总是以个人价值的牺牲为代价"}], "answer": "BC", "type": "multi", "id": 247}, {"question": "党的十六大指出，要不断深化对共产党执政规律、社会主义建设规律、人类社会发展规律的认识。这\"三大规律\"", "options": [{"label": "A", "text": "是有层次的"}, {"label": "B", "text": "都是人的活动的规律"}, {"label": "C", "text": "是人们在改造社会的实践活动中创造的规律"}, {"label": "D", "text": "存在着个别、特殊和一般的关系"}], "answer": "ABD", "type": "multi", "id": 248}, {"question": "随着科学技术和经济全球化的发展，人类的交往活动日益普遍和深化，交往作为人类特有的活动和存在方式，对社会发展具有越来越重要的作用。主要表现在", "options": [{"label": "A", "text": "交往促进生产力的发展"}, {"label": "B", "text": "交往推动社会关系的变革和改善"}, {"label": "C", "text": "交往是科学文化传承和发展的重要途径"}, {"label": "D", "text": "交往促进人自身的发展"}], "answer": "ABCD", "type": "multi", "id": 249}];
+
+// ============ APP STATE ============
+const AppState = {
+    mode: null, // 'practice' | 'exam'
+    filter: 'all', // 'all' | 'single' | 'multi'
+    questions: [],
+    currentIndex: 0,
+    userAnswers: {}, // question id -> [selected labels]
+    submitted: {}, // question id -> bool
+    screen: 'home', // 'home' | 'quiz' | 'result'
+    examStarted: false,
+};
+
+// ============ HELPERS ============
+function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+function filterQuestions(qs, filter) {
+    if (filter === 'single') return qs.filter(q => q.type === 'single');
+    if (filter === 'multi') return qs.filter(q => q.type === 'multi');
+    return qs; // 'all'
+}
+
+function getCurrentQuestion() {
+    return AppState.questions[AppState.currentIndex];
+}
+
+// ============ RENDER ============
+const $app = document.getElementById('app');
+
+function render() {
+    if (AppState.screen === 'home') return renderHome();
+    if (AppState.screen === 'quiz') return renderQuiz();
+    if (AppState.screen === 'result') return renderResult();
+}
+
+function renderHome() {
+    const totalQ = ALL_QUESTIONS.length;
+    const singleQ = ALL_QUESTIONS.filter(q => q.type === 'single').length;
+    const multiQ = ALL_QUESTIONS.filter(q => q.type === 'multi').length;
+
+    $app.innerHTML = `
+    <div class="header">
+        <h1>马原刷题练习</h1>
+        <div class="subtitle">马克思主义基本原理 · 选择题题库</div>
+    </div>
+    <div class="container">
+        <div class="welcome">
+            <h2>开始刷题</h2>
+            <p>题库共 ${totalQ} 题（单选 ${singleQ} 题 · 多选 ${multiQ} 题）</p>
+            <div class="mode-cards">
+                <div class="mode-card" onclick="startQuiz('practice')">
+                    <div class="icon">📝</div>
+                    <h3>练习模式</h3>
+                    <p>答完一题立即看答案<br>可随时查看错题</p>
+                </div>
+                <div class="mode-card" onclick="startQuiz('exam')">
+                    <div class="icon">📋</div>
+                    <h3>考试模式</h3>
+                    <p>全部答完后统一出分<br>模拟真实考试</p>
+                </div>
+            </div>
+            <div style="margin-top:20px">
+                <label style="font-size:14px;color:#666;margin-right:8px">题目类型：</label>
+                <select id="filterSelect" onchange="AppState.filter=this.value" style="padding:8px 14px;border-radius:8px;border:1px solid #ddd;font-size:14px">
+                    <option value="all">全部题目</option>
+                    <option value="single">仅单选题</option>
+                    <option value="multi">仅多选题</option>
+                </select>
+            </div>
+        </div>
+    </div>`;
+}
+
+function startQuiz(mode) {
+    AppState.mode = mode;
+    AppState.screen = 'quiz';
+    AppState.userAnswers = {};
+    AppState.submitted = {};
+    AppState.currentIndex = 0;
+
+    const filtered = filterQuestions(ALL_QUESTIONS, AppState.filter);
+    AppState.questions = shuffle(filtered);
+
+    render();
+}
+
+function renderQuiz() {
+    const q = getCurrentQuestion();
+    if (!q) return;
+
+    const total = AppState.questions.length;
+    const idx = AppState.currentIndex;
+    const progress = ((idx + 1) / total) * 100;
+    const isSubmitted = AppState.submitted[q.id];
+    const selected = AppState.userAnswers[q.id] || [];
+    const correctAnswer = q.answer;
+    const isCorrect = isSubmitted && correctAnswer && arraysEqual(selected.sort(), (correctAnswer || '').split('').sort());
+
+    let html = '';
+    html += `<div class="header">
+        <h1>马原刷题练习</h1>
+        <div class="subtitle">${AppState.mode === 'practice' ? '练习模式' : '考试模式'} · ${idx+1}/${total} 题</div>
+    </div>`;
+    html += `<div class="container">`;
+    html += `<div class="progress-bar"><div class="fill" style="width:${progress}%"></div></div>`;
+
+    // Toolbar
+    html += `<div class="toolbar">
+        <span style="font-size:14px;font-weight:500">第 ${idx+1}/${total} 题</span>
+        <span class="spacer"></span>
+        <select onchange="jumpTo(this.value)" style="padding:6px 10px;font-size:13px">
+            <option value="">跳转...</option>
+            ${AppState.questions.map((q,i) => `<option value="${i}" ${i===idx?'selected':''}>${i+1}. ${q.question.substring(0,20)}...</option>`).join('')}
+        </select>
+        <button class="secondary" onclick="goHome()">退出</button>
+    </div>`;
+
+    // Question card
+    html += `<div class="question-card">`;
+    html += `<div class="q-header">
+        <span class="q-tag ${q.type}">${q.type === 'single' ? '单选题' : '多选题'}</span>
+        <span class="q-number">#${q.id}</span>
+    </div>`;
+    html += `<div class="q-text">${q.question}</div>`;
+    if (q.type === 'multi' && !isSubmitted) {
+        html += `<div class="multi-hint">⚠ 本题为多选题，请选择所有正确答案</div>`;
+    }
+
+    // Options
+    html += `<div class="options-list">`;
+    for (const opt of q.options) {
+        let cls = 'option-item';
+        if (selected.includes(opt.label)) cls += ' selected';
+        if (isSubmitted && correctAnswer && correctAnswer.includes(opt.label)) cls += ' correct';
+        if (isSubmitted && selected.includes(opt.label) && correctAnswer && !correctAnswer.includes(opt.label)) cls += ' wrong';
+
+        html += `<div class="${cls}" onclick="toggleOption('${opt.label}')" id="opt-${opt.label}">
+            <span class="option-label">${opt.label}</span>
+            <span>${opt.text}</span>
+        </div>`;
+    }
+    html += `</div>`;
+
+    // Feedback
+    if (isSubmitted) {
+        if (correctAnswer) {
+            const cls = isCorrect ? 'correct' : 'wrong';
+            const msg = isCorrect ? '✓ 回答正确！' : '✗ 回答错误';
+            html += `<div class="feedback ${cls} show">${msg} 正确答案：<strong>${correctAnswer}</strong></div>`;
+        } else {
+            html += `<div class="feedback show" style="background:#fff3e0;color:#e65100">⚠ 本题答案缺失，已自动标记为正确</div>`;
+        }
+    }
+
+    // Action buttons
+    html += `<div class="action-bar">`;
+    if (idx > 0) {
+        html += `<button class="btn-prev" onclick="prevQuestion()">上一题</button>`;
+    }
+    if (!isSubmitted && AppState.mode === 'practice') {
+        html += `<button class="btn-submit" onclick="submitAnswer()" ${selected.length === 0 ? 'disabled' : ''}>提交答案</button>`;
+    }
+    if (isSubmitted || AppState.mode === 'exam') {
+        if (idx < total - 1) {
+            html += `<button class="btn-next" onclick="nextQuestion()">下一题</button>`;
+        } else {
+            html += `<button class="btn-next" onclick="finishExam()">${AppState.mode === 'exam' ? '交卷查看成绩' : '完成'}</button>`;
+        }
+    }
+    html += `</div>`;
+    html += `</div>`;
+    html += `</div>`;
+
+    $app.innerHTML = html;
+}
+
+function renderResult() {
+    const total = AppState.questions.length;
+    let correct = 0;
+    let wrong = 0;
+    let skipped = 0;
+    const wrongList = [];
+
+    for (const q of AppState.questions) {
+        const selected = AppState.userAnswers[q.id] || [];
+        const correctAns = q.answer;
+        if (!correctAns) {
+            skipped++;
+            continue;
+        }
+        if (arraysEqual(selected.sort(), correctAns.split('').sort())) {
+            correct++;
+        } else {
+            wrong++;
+            wrongList.push({
+                question: q,
+                userAnswer: selected.join('') || '未作答',
+                correctAnswer: correctAns
+            });
+        }
+    }
+
+    const score = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+    let html = '';
+    html += `<div class="header">
+        <h1>答题结果</h1>
+        <div class="subtitle">${AppState.mode === 'practice' ? '练习模式' : '考试模式'}</div>
+    </div>`;
+    html += `<div class="container">`;
+    html += `<div class="result-card">`;
+    html += `<h3>你的成绩</h3>`;
+    html += `<div class="result-score">${score}<span class="denom">/100</span></div>`;
+    html += `<div class="result-stats">
+        <div class="result-stat"><div class="num green">${correct}</div><div class="label">正确</div></div>
+        <div class="result-stat"><div class="num red">${wrong}</div><div class="label">错误</div></div>
+        <div class="result-stat"><div class="num">${total}</div><div class="label">总题数</div></div>
+    </div>`;
+
+    // Pass/fail for exam mode
+    if (AppState.mode === 'exam') {
+        const passed = score >= 90;
+        html += `<div style="font-size:18px;font-weight:700;color:${passed?'#27ae60':'#e74c3c'};margin-bottom:16px">
+            ${passed ? '🎉 恭喜通过！' : '❌ 未通过，继续加油！'}
+        </div>`;
+    }
+
+    // Wrong answer review
+    if (wrongList.length > 0) {
+        html += `<div class="wrong-review"><h3>错题回顾（${wrongList.length}题）</h3>`;
+        for (const item of wrongList) {
+            html += `<div class="wrong-item">
+                <div class="q-text">${item.question.question}</div>
+                <div class="answer-info">
+                    你的答案：<span class="your">${item.userAnswer}</span> &nbsp;|&nbsp;
+                    正确答案：<span class="correct-ans">${item.correctAnswer}</span>
+                </div>`;
+            for (const o of item.question.options) {
+                const isCorrectOpt = item.correctAnswer.includes(o.label);
+                const isUserOpt = item.userAnswer.includes(o.label);
+                let style = '';
+                if (isCorrectOpt) style = 'color:#27ae60;font-weight:600';
+                if (isUserOpt && !isCorrectOpt) style = 'color:#e74c3c;text-decoration:line-through';
+                html += `<div style="font-size:13px;margin-top:4px;${style}">${o.label}. ${o.text}</div>`;
+            }
+            html += `</div>`;
+        }
+        html += `</div>`;
+    }
+
+    html += `<div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+        <button class="btn-next" onclick="retryQuiz()">重新练习</button>
+        <button class="btn-prev" onclick="goHome()">返回首页</button>
+    </div>`;
+    html += `</div></div>`;
+
+    $app.innerHTML = html;
+}
+
+// ============ ACTIONS ============
+function toggleOption(label) {
+    const q = getCurrentQuestion();
+    if (!q || AppState.submitted[q.id]) return;
+
+    let selected = AppState.userAnswers[q.id] || [];
+
+    if (q.type === 'single') {
+        selected = [label];
+    } else {
+        if (selected.includes(label)) {
+            selected = selected.filter(l => l !== label);
+        } else {
+            selected = [...selected, label];
+        }
+    }
+
+    AppState.userAnswers[q.id] = selected;
+    render();
+}
+
+function submitAnswer() {
+    const q = getCurrentQuestion();
+    if (!q) return;
+
+    // If answer is unknown, mark as submitted anyway
+    AppState.submitted[q.id] = true;
+
+    // In exam mode, collect answer and move to next
+    if (AppState.mode === 'exam') {
+        if (AppState.currentIndex < AppState.questions.length - 1) {
+            nextQuestion();
+        } else {
+            finishExam();
+        }
+    } else {
+        render();
+    }
+}
+
+function nextQuestion() {
+    const q = getCurrentQuestion();
+    if (q && !AppState.submitted[q.id]) {
+        // Auto-submit in exam mode
+        if (AppState.mode === 'exam') {
+            AppState.submitted[q.id] = true;
+        }
+    }
+    if (AppState.currentIndex < AppState.questions.length - 1) {
+        AppState.currentIndex++;
+        render();
+        window.scrollTo(0, 0);
+    }
+}
+
+function prevQuestion() {
+    if (AppState.currentIndex > 0) {
+        AppState.currentIndex--;
+        render();
+        window.scrollTo(0, 0);
+    }
+}
+
+function jumpTo(index) {
+    if (index === '') return;
+    const q = getCurrentQuestion();
+    if (q && AppState.mode === 'exam' && !AppState.submitted[q.id]) {
+        AppState.submitted[q.id] = true; // save current answer
+    }
+    AppState.currentIndex = parseInt(index);
+    render();
+    window.scrollTo(0, 0);
+}
+
+function finishExam() {
+    // Submit all unanswered questions
+    for (const q of AppState.questions) {
+        if (!AppState.submitted[q.id]) {
+            AppState.submitted[q.id] = true;
+        }
+    }
+    AppState.screen = 'result';
+    render();
+    window.scrollTo(0, 0);
+}
+
+function retryQuiz() {
+    AppState.userAnswers = {};
+    AppState.submitted = {};
+    AppState.currentIndex = 0;
+    AppState.questions = shuffle(AppState.questions);
+    AppState.screen = 'quiz';
+    render();
+    window.scrollTo(0, 0);
+}
+
+function goHome() {
+    AppState.screen = 'home';
+    AppState.userAnswers = {};
+    AppState.submitted = {};
+    AppState.currentIndex = 0;
+    render();
+}
+
+function arraysEqual(a, b) {
+    if (a.length !== b.length) return false;
+    return a.every((v, i) => v === b[i]);
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown', (e) => {
+    if (AppState.screen !== 'quiz') return;
+    const q = getCurrentQuestion();
+    if (!q) return;
+
+    const key = e.key.toUpperCase();
+    if (['A','B','C','D'].includes(key)) {
+        toggleOption(key);
+    } else if (key === 'ENTER' && !AppState.submitted[q.id]) {
+        submitAnswer();
+    } else if (key === 'ARROWRIGHT') {
+        nextQuestion();
+    } else if (key === 'ARROWLEFT') {
+        prevQuestion();
+    }
+});
+
+// Init
+render();
+</script>
+</body>
+</html>
